@@ -37,7 +37,7 @@ kubla :: [Section String]
 kubla = 
 	[ FixedSection
 	  [ ""
-	  , "In Xanadu did Kubla Khan"
+	  , "In Xanadu did Kubla Khan            |"
 	  , "A stately pleasure-dome decree:"
 	  , "Where Alph, the sacred river, ran"
 	  , "Through caverns measureless to man"
@@ -115,9 +115,9 @@ kubla =
 	  ]
 	, FixedSection
 	  [ ""
-	  , "    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~  "
-	  , ""
-	  , "Then all the charm"
+	  , "|    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~       |"
+	  , "|                                  ||"
+	  , "Then all the charm                  ||"
 	  , "Is broken -- all that phantom-world so fair"
 	  , "Vanishes, and a thousand circlets spread,"
 	  , "And each mis-shape the other."
@@ -233,6 +233,6 @@ mariner1end = FixedSection $ map (\l -> ("" : l))
 	  , "Why look'st thou so?'-With my cross-bow"
 	  , "I shot the ALBATROSS. "
 	  ]
-	, [ "     ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~"
+	, [ "|               ~ ~ ~                   |"
 	  ]
 	]
