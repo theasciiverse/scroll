@@ -147,6 +147,40 @@ outsideBorder v = forM_ [0..MV.length v - 1] $ \y -> do
 	let lv' = V.cons border $ V.snoc lv border
 	MV.write v y lv'
 
+erodeEdge :: Transform
+erodeEdge v = do
+	looplines v erodeRight
+	looplines v addArt
+
+-- inefficient
+erodeLeftEdge :: V.Vector (V.Vector Char) -> V.Vector (V.Vector Char)
+erodeLeftEdge = V.map (V.reverse) . V.modify erodeEdge . V.map (V.reverse) 
+
+data Area = Area
+	{ areaAbove :: V.Vector Char
+	, areaHere :: V.Vector Char
+	, areaBelow :: V.Vector Char
+	}
+
+type AreaTransformer = forall s. Area -> Int -> MV.MVector s Char -> ST s ()
+
+looplines
+	:: forall s. MV.MVector s (V.Vector Char)
+	-> AreaTransformer
+	-> ST s ()
+looplines v f = forM_ [0..MV.length v - 1] $ \y -> do
+	area <- Area
+		<$> saferead (pred y)
+		<*> MV.read v y
+		<*> saferead (succ y)
+	MV.write v y $ V.modify (f area (V.length (areaHere area) - 1))
+		(areaHere area)
+  where
+	saferead y
+		| y > 0 && y < MV.length v - 1 = MV.read v y
+		-- use a dummy, all blank line at top and bottom
+		| otherwise = V.map (\_ -> ' ') <$> MV.read v 0
+
 -- The border can be eroded away, as long as there is other border inside
 -- it, both on its line, and above and below it.
 --
@@ -156,27 +190,27 @@ outsideBorder v = forM_ [0..MV.length v - 1] $ \y -> do
 --         |     |       |         |
 --         || -> |       |||||| -> |
 --         |     |       |||||     |||||
---
-erodeEdge :: Transform
-erodeEdge v = forM_ [0..MV.length v - 1] $ \y -> do
-	av <- saferead (pred y)
-	lv <- MV.read v y
-	bv <- saferead (succ y)
-	MV.write v y $ V.modify (loop av lv bv (V.length lv - 1)) lv
+erodeRight :: AreaTransformer
+erodeRight area x mv
+	| x < 2 = return ()
+	| bordering (areaHere area) && bwhite (areaAbove area) && bwhite (areaBelow area) = do
+		MV.write mv x ' '
+		erodeRight area (x-1) mv
+	| otherwise = return ()
   where
-	loop av lv bv x mv
-		| x < 2 = return ()
-		| bordering lv && bwhite av && bwhite bv = do
-			MV.write mv x ' '
-			loop av lv bv (x-1) mv
-		| otherwise = return ()
-	  where
-		bordering vec = isBorder (vec ! pred x)
-		bwhite vec = bordering vec || V.all isSpace (V.drop x vec)
-	saferead y
-		| y > 0 && y < MV.length v - 1 = MV.read v y
-		-- use a dummy, all blank line at top and bottom
-		| otherwise = V.map (\_ -> ' ') <$> MV.read v 0
+	bordering vec = isBorder (vec ! pred x)
+	bwhite vec = bordering vec || V.all isSpace (V.drop x vec)
 
-erodeLeftEdge :: V.Vector (V.Vector Char) -> V.Vector (V.Vector Char)
-erodeLeftEdge = V.map (V.reverse) . V.modify erodeEdge . V.map (V.reverse) 
+-- After erosion is finished, go back through and find corners in
+-- the border, inserting some additional ascii art.
+--
+--      |     |,    ||    ||
+--      || -> ||    |  -> |`
+addArt :: AreaTransformer
+addArt area x mv
+	| x < 2 = return ()
+	| isBorder (areaHere area ! x) = return () 
+	| isSpace (areaHere area ! pred x) = addArt area (pred x) mv
+	| isBorder (areaAbove area ! x) = MV.write mv x '`'
+	| isBorder (areaBelow area ! x) = MV.write mv x ','
+	| otherwise = return ()
