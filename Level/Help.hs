@@ -11,10 +11,11 @@ import GPL
 tutorial :: [String]
 tutorial = map (replace '#' ' ')
 	[ ""
-	, "        You've always been a bookworm.   #"
-	, "You love to read, to explore the magic of#words,"
-	, "to soak them up.                         ####"
-	, "                                            #"
+	, "  *     You've always been a#bookworm.    *"
+	, "You love to read, to explore#the magic of#words,"
+	, "to soak them up,            ##"
+	, "Slipping between letters with#ease and grace."
+	, "                             ################"
 	, "But, you fear you may be stuck here, on this#scroll."
 	, "                                            ##"
 	, "You landed here by accident, perusing volumes#in the"
@@ -24,8 +25,8 @@ tutorial = map (replace '#' ' ')
 	, "                           ###################"
 	, "Not like this scroll, which#despite the value of its"
 	, "words, is no fit home for a#self-respecting bookworm."
-	, "This scroll, which rolls up#crushingly tight upon"
-	, "itself at its top.         #"
+	, "This tattered scroll, which#rolls up crushingly tight"
+	, "upon itself above.         #"
 	, "                   #########"
 	, "How archaic! What a#cruel fate awaits if you don't"
 	, "keep on the move...#"
@@ -33,13 +34,14 @@ tutorial = map (replace '#' ' ')
 	, "Perhaps#the bottom of the scroll will be more hospitable"
 	, "to you,#or offer a way off. Or perhaps there you will die?"
 	, "     ###"
-	, "   Oh#no! Is it going to move again, so soon?"
+	, "   Oh#no!"
+	, "   Is#it going to move again, so soon?"
 	, "     ###########################"
 	, "In this situation, it's hard to#remember the spells"
 	, "you've learned before, browsing#seas of shining words."
 	, "                           #####"
 	, "One that comes to mind is «o», great when you have"
-	, "too many letters stuck in your stomach. (Greedy)" -- o + o -> clear
+	, "too many letters stuck in your stomach. (Greedy worm!)" -- o + o -> clear
 	, "It can get you past many problems." -- o -> clear
 	, "                           #######" -- optionally, o + . -> store o
 	, "Some spells are longer, and harder to find,"
@@ -70,10 +72,10 @@ level :: [String]
 level = tutorial ++ gpl ++
 	[ ""
 	, "                   ~ ~ ~ ~ ~"
-	, ""
-	, " (And yes, that's the license of Scroll!)"
-	, " Copyright 2015 by Joey Hess, licensed under GPL3+"
-	, ""
+	, " *                                                   *"
+	, " * And yes, that's the license of Scroll!            *"
+	, " * Copyright 2015 by Joey Hess, licensed under GPL3+ *"
+	, " *                                                   *"
 	, "                   ~ ~ ~ ~ ~"
 	, ""
 	, ""

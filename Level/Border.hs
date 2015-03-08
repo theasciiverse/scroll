@@ -1,0 +1,174 @@
+{-# LANGUAGE RankNTypes #-}
+
+module Level.Border (border, addBorder) where
+
+import qualified Data.Vector as V
+import Data.Vector ((!))
+import qualified Data.Vector.Mutable as MV
+import Control.Monad.ST
+import Control.Monad
+import Data.Char
+import Control.Applicative
+
+addBorder :: [String] -> V.Vector (V.Vector Char)
+addBorder = V.map (V.reverse) . V.modify erodeEdge . V.map (V.reverse) . V.modify transform
+	. V.fromList . map V.fromList 
+	. padSameWidth . map deTab
+
+border :: Char
+border = '|'
+
+isBorder :: Char -> Bool
+isBorder c = c == border
+
+deTab :: String -> String
+deTab = concatMap go
+  where
+	go '\t' = replicate 8 ' '
+	go c = [c]
+
+padSameWidth :: [String] -> [String]
+padSameWidth l = map pad l
+  where
+	width = maximum (map length l)
+	pad s = let w = length s
+		in s ++ replicate (width - w) ' '
+
+type Transform = forall s. MV.MVector s (V.Vector Char) -> ST s ()
+
+transform :: Transform
+transform v = sequence_ $ map (\a -> a v)
+	[ constrict
+	, outsideBorder
+	, widenHalls
+	, openPasses
+	, erodeEdge
+	]
+
+constrict :: Transform
+constrict v
+	| MV.length v == 0 = return ()
+	| otherwise = do
+		l1 <- MV.read v 0
+		-- When constricting, leave at least the center fifth free.
+		-- This keeps centered headers from being constricted to
+		-- much.
+		let maxconstrict = V.length l1 - 1
+		loop 0 maxconstrict
+  where
+	loop y maxconstrict
+		| y >= MV.length v = return ()
+		| otherwise = do
+			l <- MV.read v y
+			let l' = V.modify (go maxconstrict) l
+			MV.write v y l'
+			loop (y + 1) maxconstrict
+	
+	go maxconstrict lv = do
+		loopy id maxconstrict lv 0
+		loopy (\n -> MV.length lv - 1 - n) maxconstrict lv 0
+	
+	loopy f maxconstrict lv n
+		| n <= maxconstrict = do
+			let x = f n
+			c <- MV.read lv x
+			if isSpace c
+				then do
+					MV.write lv x '|'
+					loopy f maxconstrict lv (n + 1)
+				else return ()
+		| otherwise = return ()
+
+-- Constrict over-does it for blank lines. Widen them back out,
+-- to be as wide as the line below them. Note that we work from
+-- the bottom up, so that multiple blank lines all open as wide
+-- as the text below.
+--
+-- If the whole level ends with a blank line or lines, they're also
+-- windened into halls, based on the first non-blank line above.
+widenHalls :: Transform
+widenHalls v = do
+	forM_ (reverse [0..MV.length v - 2]) $ \y -> do
+		lv <- MV.read v y
+		when (isHall lv) $ do
+			below <- MV.read v (y + 1)
+			MV.write v y $ hallAbove below
+
+hallAbove :: V.Vector Char -> V.Vector Char
+hallAbove = V.map (\c -> if isBorder c then c else ' ')
+
+-- Note that lines that are somehow all border are treated as halls,
+-- which is good, since otherwise there would be no way through!
+isHall :: V.Vector Char -> Bool
+isHall = V.all isSpace . deBorderLeft . V.reverse . deBorderLeft
+
+deBorderLeft :: V.Vector Char -> V.Vector Char
+deBorderLeft = V.dropWhile isBorder
+
+deBorderRight :: V.Vector Char -> V.Vector Char
+deBorderRight = V.reverse . deBorderLeft . V.reverse
+
+-- Often there will be a long line, like this one.||||
+-- that is followed by a shorter line.||||||||||||||||
+--
+-- This can happen at the end of a||||||||
+-- paragraph, but also||||||||||||||||||||
+-- sometimes in the middle of one.||||||||
+--
+-- In this case, the border goes too far in and makes the game
+-- too hard, so open up a pass.
+--
+-- We'll only do it if the shorter line is at least 3 letters
+-- shorter than the longer.
+openPasses :: Transform
+openPasses v = forM_ [0..MV.length v - 2] $ \y -> do
+	lv <- MV.read v y
+	below <- MV.read v (y + 1)
+	let belowc = countborder below
+	let delta = countborder lv - belowc
+	when (delta >= 3) $ do
+		let lv' = V.concat
+			[ deBorderRight lv
+			, V.replicate (delta - 1) ' '
+			, V.replicate (belowc + 1) border
+			]
+		MV.write v y lv'
+  where
+	countborder = V.length . V.takeWhile isBorder . V.reverse
+
+outsideBorder :: Transform
+outsideBorder v = forM_ [0..MV.length v - 1] $ \y -> do
+	lv <- MV.read v y
+	let lv' = V.cons border $ V.snoc lv border
+	MV.write v y lv'
+
+-- The border can be eroded away, as long as there is other border inside
+-- it, both on its line, and above and below it.
+--
+-- Or, the lines above or below may have whitespace, which continues
+-- till the end of the line.
+--
+--         |     |       |         |
+--         || -> |       |||||| -> |
+--         |     |       |||||     |||||
+--
+erodeEdge :: Transform
+erodeEdge v = forM_ [0..MV.length v - 1] $ \y -> do
+	av <- saferead (pred y)
+	lv <- MV.read v y
+	bv <- saferead (succ y)
+	MV.write v y $ V.modify (loop av lv bv (V.length lv - 1)) lv
+  where
+	loop av lv bv x mv
+		| x < 2 = return ()
+		| bordering lv && bwhite av && bwhite bv = do
+			MV.write mv x ' '
+			loop av lv bv (x-1) mv
+		| otherwise = return ()
+	  where
+		bordering vec = isBorder (vec ! pred x)
+		bwhite vec = bordering vec || V.all isSpace (V.drop x vec)
+	saferead y
+		| y > 0 && y < MV.length v - 1 = MV.read v y
+		-- use a dummy, all blank line at top and bottom
+		| otherwise = V.map (\_ -> ' ') <$> MV.read v 0
