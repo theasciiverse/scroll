@@ -3,6 +3,7 @@ module Curses where
 import UI.NCurses
 import Control.Monad.State.Strict
 import qualified Data.Vector as V
+import Data.Vector ((!))
 
 import Types
 import View
@@ -22,17 +23,17 @@ displayView view = loop (viewVisible view) 0 0
 		let xmax = fromIntegral (xmaxI -1)
 
 		let (ytrimmer, yoff) = viewPort ydelta ymax (V.length yv)
-		let xv = V.head yv
-		let (xtrimmer, xoff) = viewPort xdelta xmax (V.length xv)
-		-- TODO: move up and down, and display all vectors, not
-		-- just one.
+		let yvtrimmed = ytrimmer yv
+		let xsample = V.head yv
+		let (xtrimmer, xoff) = viewPort xdelta xmax (V.length xsample)
+		-- TODO: move up and down
 
 		updateWindow w $ do
 			let clearline = drawLineH (Just (Glyph ' ' [])) xmaxI
 			forM_ [0..ymaxI-2] $ \y -> do
 				moveCursor y 0
 				void clearline
-				let cs = V.toList $ xtrimmer xv
+				let cs = V.toList $ xtrimmer $ yvtrimmed ! (fromIntegral y)
 				unless (null cs) $ do
 					moveCursor y (fromIntegral xoff)
 					drawString cs
