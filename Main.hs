@@ -10,9 +10,8 @@ import Time
 import World
 import Input
 import Curses
-import qualified Level.Help
+import qualified Level.File
 import qualified Level.Coleridge
-import Level.Shuffle
 
 usage :: IO a
 usage = error "usage: scroll [-rN] [filename]"
@@ -21,7 +20,7 @@ main :: IO ()
 main = do
 	(rand, args) <- liftIO $ getRand =<< getArgs
 	level <- liftIO $ getLevel rand args
-	s <- liftIO $ stToIO $ makeWorld (level, Level.Help.level)
+	s <- liftIO $ stToIO $ makeWorld level
 	inCurses $ do
 		liftIO prepInput
 		run s mainLoop ' '
@@ -41,7 +40,5 @@ getRand ps = (,) <$> (Just <$> getStdGen) <*> pure ps
 
 getLevel :: Maybe StdGen -> [String] -> IO [String]
 getLevel r [] = return $ Level.Coleridge.level r
-getLevel r (f:[]) = do
-	ls <- liftIO $ lines <$> readFile f
-	return $ maybe ls (\r' -> shuffle r' (ShuffleableSection ls)) r
+getLevel r (f:[]) = Level.File.level r f
 getLevel _ _ = usage

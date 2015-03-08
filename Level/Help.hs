@@ -68,8 +68,8 @@ tutorial = map (replace '#' ' ')
 	, ""
 	]
 
-level :: [String]
-level = tutorial ++ gpl ++
+helpLevel :: [String]
+helpLevel = tutorial ++ gpl ++
 	[ ""
 	, "                   ~ ~ ~ ~ ~"
 	, " *                                                   *"

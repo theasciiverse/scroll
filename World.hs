@@ -4,32 +4,27 @@ module World where
 
 import Control.Monad.ST
 import Control.Monad.State.Strict
-import qualified Data.Vector.Mutable as V
+import qualified Data.Vector as V
+import qualified Data.Vector.Mutable as MV
 import Control.Applicative
 import Data.Default
 
 import Types
+import Level
 
--- Creates a new game world.
-makeWorld :: ([String], [String]) -> ST RealWorld S
-makeWorld (front, back) = execStateT go =<< S
-	<$> V.new nlines
-	<*> V.new nlines
+-- Creates a new game world from the specified content.
+makeWorld :: [String] -> ST RealWorld S
+makeWorld ls = execStateT go =<< S
+	<$> thaw2 frontv
+	<*> thaw2 backv
 	<*> pure []
 	<*> pure def
   where
-	ncolumns = 100
-	nlines = 100 -- todo: base on front
-	go = withS $ \s -> 
-		forM_ [0..nlines-1] $ \y -> do
-			wxv <- V.new ncolumns
-			V.set wxv ' '
-			-- todo use str
-			forM_ [0..100-1] $ \n ->
-				V.write wxv n (head $ show n)
-			V.write (world s) y wxv
-
-			-- todo place player at a reasonable starting spot
+	(frontv, backv) = levelVectors ls
+	thaw2 = V.thaw <=< V.mapM V.thaw
+	go = withS $ \s -> do
+		return ()
+		-- todo place player at a reasonable starting spot
 
 -- Writes a Char to a position in the world.
 writeWorld :: Pos -> Char -> M ()
@@ -47,11 +42,10 @@ withS a = lift . a =<< get
 
 writeS :: forall a. ((Vec2 a -> ST RealWorld ()) -> M ()) -> Pos -> a -> M ()
 writeS m (x, y) v = m $ \yv -> do
-	xv <- V.read yv y
-	V.write xv x v
+	xv <- MV.read yv y
+	MV.write xv x v
 
 readS :: forall a. ((Vec2 a -> ST RealWorld a) -> M a) -> Pos -> M a
 readS m (x, y) = m $ \yv -> do
-	xv <- V.read yv y
-	V.read xv x
-
+	xv <- MV.read yv y
+	MV.read xv x
