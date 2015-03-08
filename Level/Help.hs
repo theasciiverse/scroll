@@ -62,19 +62,19 @@ tutorial = map (replace '#' ' ')
 	, "little holes, so it's easy to squeeze through from" -- o + s -> clear
 	, "front to back,#and back again. "
 	, "              #"
-	, "                   --------"
+	, "                   ~ ~ ~ ~ ~ ~"
 	, ""
 	]
 
 level :: [String]
 level = tutorial ++ gpl ++
 	[ ""
-	, "                   --------"
+	, "                   ~ ~ ~ ~ ~"
 	, ""
 	, " (And yes, that's the license of Scroll!)"
 	, " Copyright 2015 by Joey Hess, licensed under GPL3+"
 	, ""
-	, "                   --------"
+	, "                   ~ ~ ~ ~ ~"
 	, ""
 	, ""
 	, ""
