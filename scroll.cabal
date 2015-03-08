@@ -11,7 +11,7 @@ Category: Game
 Synopsis: scroll(6), a roguelike game
 
 Executable scroll
-  Main-Is: scroll.hs
+  Main-Is: Main.hs
   GHC-Options: -Wall -threaded -O2
   Build-Depends: base >= 4.5, base < 5, vector, bytestring, mtl,
     containers, ncurses, data-default, random, monad-loops
