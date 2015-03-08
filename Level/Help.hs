@@ -2,50 +2,12 @@ module Level.Help where
 
 import GPL
 
-replace :: Char -> Char -> String -> String
-replace old new = map $ \c ->
-	if c == old
-		then new
-		else c
-
 {- Note that this text is intentionally written with straight-through
  - paths of whitespace! (Marked by #) Avoid edits that close them off.
  - Toward the bottom, the user has to start using spells to get by,
  - starting with 'o'. There is also an opportunity to cast the "new"
  - spell, twice. (And the GPL contains several other "new"'s.)
  - -}
-level :: [String]
-level = tutorial ++ gpl ++
-	[ ""
-	, "                   --------"
-	, ""
-	, " (And yes, that's the license of Scroll!)"
-	, " Copyright 2015 by Joey Hess, licensed under GPL3+"
-	, ""
-	, "                   --------"
-	, ""
-	, ""
-	, ""
-	-- clear scrolling is a pun on mariner1
-	, "Oh, look... Clear scrolling ahead! Can't be far to the end now!"
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	]
-
 tutorial :: [String]
 tutorial = map (replace '#' ' ')
 	[ ""
@@ -93,7 +55,7 @@ tutorial = map (replace '#' ' ')
 	, "but#speak the words of power themselves."
 	, "   ################"
 	, "Oh, there's more to magic, so much more, but you're"
-	, "feeling befuddled from the archaic ink, the moving"
+	, "feeling befuddled from the archaic ink, the shifting"
 	, "scroll.           #"
 	, "              #####"
 	, "At least this old crumbling parchment has lots of" 
@@ -103,6 +65,44 @@ tutorial = map (replace '#' ' ')
 	, "                   --------"
 	, ""
 	]
+
+level :: [String]
+level = tutorial ++ gpl ++
+	[ ""
+	, "                   --------"
+	, ""
+	, " (And yes, that's the license of Scroll!)"
+	, " Copyright 2015 by Joey Hess, licensed under GPL3+"
+	, ""
+	, "                   --------"
+	, ""
+	, ""
+	, ""
+	-- clear scrolling is a pun on mariner1
+	, "Oh, look... Clear scrolling ahead! Can't be far to the end now!"
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	]
+
+replace :: Char -> Char -> String -> String
+replace old new = map $ \c ->
+	if c == old
+		then new
+		else c
 
 {- Padding to add to the help level if the other side is long enough. -}
 helpLevelPadding :: [[String]]

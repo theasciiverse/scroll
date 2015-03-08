@@ -7,31 +7,34 @@ import Level.Help
 
 import System.Random
 
+-- We start the level with the scroll already partly read;
+-- somewhere in the middle of mariner1. Exact point is
+-- random, as is order of mariner1's stanzas.
+--
+-- The user will probably flip to the help side,
+-- and get through the tutorial easily. Then they will
+-- eventually get stuck somewhere in the GPL, and flip
+-- back to this side.
+--
+-- kubla is more interesting, being line-randomized
+-- and harder, so it's nice if the user tends to end
+-- up in it when they flip back. Or, with it just
+-- coming into view. So, the amount of mariner1 that's
+-- used is randomized with that in mind.
 level :: Bool -> StdGen -> [String]
 level randomize r = concat
-	-- We start the level with the scroll already partly read;
-	-- somewhere in the middle of mariner1. Exact point is
-	-- random. 
-	--
-	-- The user will probably flip to the help side,
-	-- and get through the tutorial easily. Then they will
-	-- eventually get stuck somewhere in the GPL, and flip
-	-- back to this side.
-	--
-	-- kubla is more interesting, being internally randomized,
-	-- so it's nice if the user tends to end up in it when they flip
-	-- back. Or, with it just coming into view. So, the amount
-	-- of mariner1 that's used is randomized with that in mind.
-	[ drop 5 $ reverse $ take (length tutorial + extra) $ reverse $ use mariner1
-	, use kubla
+	[ final (length tutorial + extra) $ concat $ rand mariner1body
+	, concat $ rand mariner1end
+	, concatMap rand kubla
 	]
   where
-	use = concatMap (if randomize then shuffle r else asis)
+	rand = if randomize then shuffle r else asis
 	extra
 		| randomize = fst (randomR (1,20) r)
 		| otherwise = 10
+	final n = reverse . take n . reverse
 
-kubla :: [Section]
+kubla :: [Section String]
 kubla = 
 	[ FixedSection
 	  [ ""
@@ -68,7 +71,9 @@ kubla =
 	  , "Through wood and dale the sacred river ran,"
 	  , "Then reached the caverns measureless to man,"
 	  , "And sank in tumult to a lifeless ocean;"
-	  , "And ’mid this tumult Kubla heard from far"
+	  ]
+	, FixedSection
+	  [ "And ’mid this tumult Kubla heard from far"
 	  , "Ancestral voices prophesying war!"
 	  ]
 	, ShuffleableSection
@@ -113,10 +118,9 @@ kubla =
 
 -- Short lines, so not too many choices, and easier to get stuck,
 -- but not too long paragraphs.
-mariner1 :: [Section]
-mariner1 = map (\l -> FixedSection ("" : l))
-	[ [ "", "", "", "", "", "", "", "" ]
-	, [ "It is an ancient Mariner,"
+mariner1body :: Section [String]
+mariner1body = ShuffleableSection $ map (\l -> ("" : l))
+	[ [ "It is an ancient Mariner,"
 	  , "And he stoppeth one of three."
 	  , "'By thy long grey beard and glittering eye,"
 	  , "Now wherefore stopp'st thou me?"
@@ -131,7 +135,7 @@ mariner1 = map (\l -> FixedSection ("" : l))
 	  , "'Hold off! unhand me, grey-beard loon!'"
 	  , "Eftsoons his hand dropt he."
 	  ]
-	, [ "He holds him with his glittering eye--"
+	, [ "He holds him with his glittering eye-"
 	  , "The Wedding-Guest stood still,"
 	  , "And listens like a three years' child:"
 	  , "The Mariner hath his will."
@@ -152,7 +156,7 @@ mariner1 = map (\l -> FixedSection ("" : l))
 	  , "Went down into the sea."
 	  ]
 	, [ "Higher and higher every day,"
-	  , "Till over the mast at noon—'"
+	  , "Till over the mast at noon-'"
 	  , "The Wedding-Guest here beat his breast,"
 	  , "For he heard the loud bassoon."
 	  ]
@@ -185,7 +189,7 @@ mariner1 = map (\l -> FixedSection ("" : l))
 	  ]
 	, [ "And through the drifts the snowy clifts"
 	  , "Did send a dismal sheen:"
-	  , "Nor shapes of men nor beasts we ken—"
+	  , "Nor shapes of men nor beasts we ken-"
 	  , "The ice was all between."
 	  ]
 	, [ "The ice was here, the ice was there,"
@@ -213,9 +217,12 @@ mariner1 = map (\l -> FixedSection ("" : l))
 	  , "Whiles all the night, through fog-smoke white,"
 	  , "Glimmered the white Moon-shine.'"
 	  ]
-	, [ "'God save thee, ancient Mariner!"
-	  , "From the fiends, that plague thee thus!—"
-	  , "Why look'st thou so?'—With my cross-bow"
+	]
+mariner1end :: Section [String]
+mariner1end = FixedSection $ map (\l -> ("" : l))
+	[ [ "'God save thee, ancient Mariner!"
+	  , "From the fiends, that plague thee thus!-"
+	  , "Why look'st thou so?'-With my cross-bow"
 	  , "I shot the ALBATROSS. "
 	  ]
 	, [ "   The Rime of the Ancient Mariner"

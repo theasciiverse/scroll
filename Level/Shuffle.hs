@@ -4,10 +4,10 @@ import System.Random
 import qualified Data.Vector as V
 import Data.Vector ((//), (!))
 
-data Section = FixedSection [String] | ShuffleableSection [String]
+data Section t = FixedSection [t] | ShuffleableSection [t]
 
--- This intentionally is biased toward leaving some lines in original order.
-shuffle :: StdGen -> Section -> [String]
+-- This intentionally is biased toward leaving some items in original order.
+shuffle :: StdGen -> Section t -> [t]
 shuffle _ (FixedSection l) = l
 shuffle r (ShuffleableSection l) = swap (length l) r (V.fromList l)
   where
@@ -18,6 +18,6 @@ shuffle r (ShuffleableSection l) = swap (length l) r (V.fromList l)
 		    (p2, g'') = randomR range g'
 		in swap (n - 1) g'' (v // [(p1, v ! p2), (p2, v ! p1)])
 
-asis :: Section -> [String]
+asis :: Section t -> [t]
 asis (FixedSection l) = l
 asis (ShuffleableSection l) = l
