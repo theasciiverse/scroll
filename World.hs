@@ -12,8 +12,8 @@ import Data.Default
 import Types
 import Level
 
--- Creates a new game world from the specified content.
-makeWorld :: [String] -> ST RealWorld S
+-- Creates a new game world from the specified level content.
+makeWorld :: Level -> ST RealWorld S
 makeWorld ls = execStateT go =<< S
 	<$> thaw2 frontv
 	<*> thaw2 backv

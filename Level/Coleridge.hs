@@ -2,6 +2,7 @@
 
 module Level.Coleridge where
 
+import Types
 import Level.Shuffle
 import Level.Help
 
@@ -21,7 +22,7 @@ import System.Random
 -- up in it when they flip back. Or, with it just
 -- coming into view. So, the amount of mariner1 that's
 -- used is randomized with that in mind.
-level :: Maybe StdGen -> [String]
+level :: Maybe StdGen -> Level
 level r = concat
 	[ final (length tutorial + extra) $ concat $ rand mariner1body
 	, concat $ rand mariner1end

@@ -1,6 +1,6 @@
 {-# LANGUAGE RankNTypes #-}
 
-module Level.Border (border, addBorder) where
+module Level.Border (border, isBorder, addBorder) where
 
 import qualified Data.Vector as V
 import Data.Vector ((!))
@@ -10,7 +10,9 @@ import Control.Monad
 import Data.Char
 import Control.Applicative
 
-addBorder :: [String] -> V.Vector (V.Vector Char)
+import Types
+
+addBorder :: Level -> V.Vector (V.Vector Char)
 addBorder = erodeLeftEdge . V.modify transform
 	. V.fromList . map V.fromList 
 	. trimTrailingEmptyLines

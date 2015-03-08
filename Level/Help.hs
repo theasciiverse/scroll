@@ -1,6 +1,7 @@
 module Level.Help where
 
 import GPL
+import Types
 
 {- Note that this text is intentionally written with straight-through
  - paths of whitespace! (Marked by #) Avoid edits that close them off.
@@ -8,7 +9,7 @@ import GPL
  - starting with 'o'. There is also an opportunity to cast the "new"
  - spell, twice. (And the GPL contains several other "new"'s.)
  - -}
-tutorial :: [String]
+tutorial :: Level
 tutorial = map (replace '#' ' ')
 	[ ""
 	, "  *     You've always been a#bookworm.    *"
@@ -68,7 +69,7 @@ tutorial = map (replace '#' ' ')
 	, ""
 	]
 
-helpLevel :: [String]
+helpLevel :: Level
 helpLevel = tutorial ++ gpl ++
 	[ ""
 	, "                   ~ ~ ~ ~ ~"
@@ -107,7 +108,7 @@ replace old new = map $ \c ->
 		else c
 
 {- Padding to add to the help level if the other side is long enough. -}
-helpLevelPadding :: [[String]]
+helpLevelPadding :: [Level]
 helpLevelPadding =
 	[ [ ""
 	  , ""

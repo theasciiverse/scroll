@@ -56,3 +56,5 @@ instance Default Player where
 -- Returns new View, and a continuation to handle the next step.
 type Step = Input -> M NextStep
 data NextStep = NextStep View (Maybe Step)
+
+type Level = [String]

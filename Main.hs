@@ -38,7 +38,7 @@ getRand (('-':'r':s):ps) = return $
 		n -> (Just (mkStdGen n), ps)
 getRand ps = (,) <$> (Just <$> getStdGen) <*> pure ps
 
-getLevel :: Maybe StdGen -> [String] -> IO [String]
+getLevel :: Maybe StdGen -> [String] -> IO Level
 getLevel r [] = return $ Level.Coleridge.level r
 getLevel r (f:[]) = Level.File.level r f
 getLevel _ _ = usage
