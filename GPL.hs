@@ -1,5 +1,3 @@
--- This is the license of Scroll, and also its default level.
-
 module GPL where
 
 gpl :: [String]

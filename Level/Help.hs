@@ -1,4 +1,4 @@
-module Help where
+module Level.Help where
 
 import GPL
 
@@ -14,8 +14,8 @@ replace old new = map $ \c ->
  - starting with 'o'. There is also an opportunity to cast the "new"
  - spell, twice. (And the GPL contains several other "new"'s.)
  - -}
-helpLevel :: [String]
-helpLevel = map (replace '#' ' ')
+level :: [String]
+level = map (replace '#' ' ')
 	[ ""
 	, "        You've always been a bookworm.   #"
 	, "You love to read, to explore the magic of#words,"
@@ -67,10 +67,7 @@ helpLevel = map (replace '#' ' ')
 	, "At least this old crumbling parchment has lots of" 
 	, "little holes, so it's easy to squeeze through from" -- o + s -> clear
 	, "front to back,#and back again. "
-	, "              ####"
-	, "Better than being#stuck on one side in the face"
-	, "of what's below! #"
-	, "                 #"
+	, "              #"
 	, "                   --------"
 	, ""
 	] ++ gpl ++

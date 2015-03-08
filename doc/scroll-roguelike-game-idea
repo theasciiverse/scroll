@@ -133,6 +133,78 @@ Scary idea: a fire trap could burn the paper creating irregular impenetrable
 borders, even possibly as holes, and burning letters which could be valuable
 for spells.
 
+DEATH. Gotta die. So, it's a scroll. Ascii art of one:
+   _______________________
+ =(_______________________)=
+   |         >>>@        |
+   |Lorem ipsum dolor est|
+   |Blah blah something||`
+   |and some more and|||`
+   |even more.       ||`
+   |                 ||
+   |Foooooooo Bar||||||,
+   |Um? What do I type||,
+   |now? I don't know||||
+   |__    ___   __    __|
+ =(__Status_message._____)=
+
+The scroll is being read, and rolled as it goes.
+You don't want to get wrapped up in it! So, you
+need to move down, at a fast enough rate, to not die.
+   _______________________
+ =(_______________________)=
+ =(__Crunch!__GAME_OVER___)=
+
+Time only moves when you do something of course. When the scroll is
+about to scroll, a little animation would be nice, or just a "The scroll
+shudders." message.
+
+Note that, if you start near the top, you're likely to die quickly. Which
+is ok, it's kind of an equvilant to low hit points. As you get further
+down, it gets easier, you have more time, and know more spells. Once you
+get quite near the bottom of the screen, the scroll rolls whenever you go
+down a line, so it may get harder again.
+
+Little problem: If you die, can't you just start over on the same file?
+
+VICTORY: 
+
+Notice that there is a gap at the bottom of the scroll, between
+the border __ and into the status message area.
+
+   |now?vI don't know||||
+   |__  @ ___   __    __|
+ =(____THE END_IS NIGH__)=
+
+Let the worm go in there! But, it has to pull its tail in, possibly
+swallowing letters IN THE STATUS AREA to do it!
+
+   |now?vI don't know||||
+   |__  v ___   __    __|
+ =(____T@E END_IS NIGH__)=
+   
+   |now? I don't know||||
+   |__    ___   __    __|
+ =(____T>>@END_IS NIGH__)=
+
+Finished by a victory dance; the scroll rolls up.
+   _____________________
+ =(_____________________)=
+ =(____T>>@END_IS NIGH__)=
+
+And the worm dangles off the end
+   _____________________
+ =(_____________________)=
+ =(____THE@END_IS NIGH__)=
+          ^
+          ^
+
+And falls off the world! To better places.
+
+Note that this implies that the world state includes the top and bottom
+of the scroll, including message area, and when it scrolls, it's
+modified by adding, moving, etc.
+
 It would be interesting, when building this, to blog about the steps of its
 construction. But, leave out the overall game idea. It would seem I was
 building a roguelike w/o putting any consideration into constructing the level.
