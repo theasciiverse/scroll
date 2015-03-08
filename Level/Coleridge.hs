@@ -101,18 +101,27 @@ kubla =
 	  [ ""
 	  , "That with music loud and long,"
 	  , "I would build that dome in air,"
-	  , "That sunny dome! those caves of ice!"
+	  ]
+	, ShuffleableSection
+	  [ "That sunny dome! those caves of ice!"
 	  , "And all who heard should see them there,"
 	  , "And all should cry, Beware! Beware!"
 	  , "His flashing eyes, his floating hair!"
 	  , "Weave a circle round him thrice,"
-	  , "And close your eyes with holy dread"
+	  ]
+	, FixedSection
+	  [ "And close your eyes with holy dread"
 	  , "For he on honey-dew hath fed,"
 	  , "And drunk the milk of Paradise."
+	  ]
+	, FixedSection
+	  [ ""
+	  , "    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~  "
 	  , ""
-	  , "           Kubla Khan"
-	  , "  Samuel Taylor Coleridge, 1797"
-	  , ""
+	  , "Then all the charm"
+	  , "Is broken -- all that phantom-world so fair"
+	  , "Vanishes, and a thousand circlets spread,"
+	  , "And each mis-shape the other."
 	  ]
 	]
 
@@ -225,9 +234,6 @@ mariner1end = FixedSection $ map (\l -> ("" : l))
 	  , "Why look'st thou so?'-With my cross-bow"
 	  , "I shot the ALBATROSS. "
 	  ]
-	, [ "   The Rime of the Ancient Mariner"
-	  , "    Samuel Taylor Coleridge, 1834"
-	  , ""
-	  , "             ~~~~~~~"
+	, [ "     ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~"
 	  ]
 	]
