@@ -1,6 +1,6 @@
 -- This file is in the public domain.
 
-module Levels.Coleridge where
+module Level.Coleridge where
 
 import Level.Shuffle
 import Level.Help
@@ -123,7 +123,7 @@ mariner1body = ShuffleableSection $ map (\l -> ("" : l))
 	[ [ "It is an ancient Mariner,"
 	  , "And he stoppeth one of three."
 	  , "'By thy long grey beard and glittering eye,"
-	  , "Now wherefore stopp'st thou me?"
+	  , "Now wherefore stopp'st thou me?'"
 	  ]
 	, [ "The Bridegroom's doors are opened wide,"
 	  , "And I am next of kin;"
@@ -145,7 +145,7 @@ mariner1body = ShuffleableSection $ map (\l -> ("" : l))
 	  , "And thus spake on that ancient man,"
 	  , "The bright-eyed Mariner."
 	  ]
-	, [ "'The ship was cheered, the harbour cleared,"
+	, [ "The ship was cheered, the harbour cleared,"
 	  , "Merrily did we drop"
 	  , "Below the kirk, below the hill,"
 	  , "Below the lighthouse top."
@@ -155,7 +155,7 @@ mariner1body = ShuffleableSection $ map (\l -> ("" : l))
 	  , "And he shone bright, and on the right"
 	  , "Went down into the sea."
 	  ]
-	, [ "Higher and higher every day,"
+	, [ "'Higher and higher every day,"
 	  , "Till over the mast at noon-'"
 	  , "The Wedding-Guest here beat his breast,"
 	  , "For he heard the loud bassoon."
@@ -215,7 +215,7 @@ mariner1body = ShuffleableSection $ map (\l -> ("" : l))
 	, [ "In mist or cloud, on mast or shroud,"
 	  , "It perched for vespers nine;"
 	  , "Whiles all the night, through fog-smoke white,"
-	  , "Glimmered the white Moon-shine.'"
+	  , "Glimmered the white Moon-shine."
 	  ]
 	]
 mariner1end :: Section [String]
