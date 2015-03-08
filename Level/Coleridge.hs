@@ -21,17 +21,15 @@ import System.Random
 -- up in it when they flip back. Or, with it just
 -- coming into view. So, the amount of mariner1 that's
 -- used is randomized with that in mind.
-level :: Bool -> StdGen -> [String]
-level randomize r = concat
+level :: Maybe StdGen -> [String]
+level r = concat
 	[ final (length tutorial + extra) $ concat $ rand mariner1body
 	, concat $ rand mariner1end
 	, concatMap rand kubla
 	]
   where
-	rand = if randomize then shuffle r else asis
-	extra
-		| randomize = fst (randomR (1,20) r)
-		| otherwise = 10
+	rand = maybe asis shuffle r
+	extra = maybe 10 (fst . randomR (1,20)) r
 	final n = reverse . take n . reverse
 
 kubla :: [Section String]

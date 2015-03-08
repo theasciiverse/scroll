@@ -5,7 +5,6 @@ import Control.Monad.State.Strict
 import Data.Vector.Mutable
 import Data.Vector
 import Data.Default
-import qualified Data.Set as S
 
 -- Most code that updates the world runs in this monad stack.
 type M = StateT S (ST RealWorld)
@@ -16,15 +15,20 @@ type Input = Char
 -- Game state.
 data S = S
 	{ world :: World
-	, actors :: Actors
+	, flipSide :: World
 	, messages :: [String]
 	, player :: Player
-	, monsters :: S.Set Monster
+	}
+
+flipOver :: S -> S
+flipOver s = s
+	{ world = flipSide s
+	, flipSide = world s
+	-- TODO: need to reposition player
 	}
 
 type Vec2 a = MVector RealWorld (MVector RealWorld a)
 type World = Vec2 Char
-type Actors = Vec2 Actor
 
 -- View of the game to display.
 data View = View
@@ -34,13 +38,6 @@ data View = View
 	}
 
 type Pos = (Int, Int) -- x, y (from upper left corner)
-
-data Actor
-	= Empty
-	| Head
-	| Tail
-	| AMonster Monster
-	deriving (Show, Eq)
 
 data Player = Player
 	{ playerHeadPos :: Pos
@@ -54,11 +51,6 @@ instance Default Player where
 		, playerBodyPos = []
 		, playerLen = 3
 		}
-
-data Monster
-	= Bug Pos
-	| Mold Pos
-	deriving (Show, Eq, Ord)
 
 -- Calculates a new state of the world based on the provided Input.
 -- Returns new View, and a continuation to handle the next step.
