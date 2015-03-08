@@ -26,18 +26,21 @@ displayView view = loop (viewVisible view) 0 0
 		let yvtrimmed = ytrimmer yv
 		let xsample = V.head yv
 		let (xtrimmer, xoff) = viewPort xdelta xmax (V.length xsample)
+		let xoffI = fromIntegral xoff
 		-- TODO: move up and down
 
 		updateWindow w $ do
 			let clearline = drawLineH (Just (Glyph ' ' [])) xmaxI
-			forM_ [0..ymaxI-2] $ \y -> do
-				moveCursor y 0
+			forM_ [0..ymax-2] $ \y -> do
+				let yI = fromIntegral y
+				moveCursor yI 0
 				void clearline
-				let cs = V.toList $ xtrimmer $ yvtrimmed ! (fromIntegral y)
-				unless (null cs) $ do
-					moveCursor y (fromIntegral xoff)
-					drawString cs
-
+				when (y < V.length yvtrimmed && y >= 0) $ do
+					let cs = V.toList $ xtrimmer $
+						yvtrimmed ! y
+					unless (null cs) $ do
+						moveCursor yI xoffI
+						drawString cs
 			moveCursor (ymaxI-1) 0
 			clearline
 			drawString $ viewStatusLine view ++ " " ++ show (ydelta, xdelta, xoff, xmax)
