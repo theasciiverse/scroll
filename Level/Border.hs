@@ -11,8 +11,9 @@ import Data.Char
 import Control.Applicative
 
 addBorder :: [String] -> V.Vector (V.Vector Char)
-addBorder = V.map (V.reverse) . V.modify erodeEdge . V.map (V.reverse) . V.modify transform
+addBorder = erodeLeftEdge . V.modify transform
 	. V.fromList . map V.fromList 
+	. trimTrailingEmptyLines
 	. padSameWidth . map deTab
 
 border :: Char
@@ -33,6 +34,10 @@ padSameWidth l = map pad l
 	width = maximum (map length l)
 	pad s = let w = length s
 		in s ++ replicate (width - w) ' '
+
+-- Trailing empty lines break the border generation, so remove.
+trimTrailingEmptyLines :: [String] -> [String]
+trimTrailingEmptyLines = reverse . dropWhile (all isSpace) . reverse
 
 type Transform = forall s. MV.MVector s (V.Vector Char) -> ST s ()
 
@@ -172,3 +177,6 @@ erodeEdge v = forM_ [0..MV.length v - 1] $ \y -> do
 		| y > 0 && y < MV.length v - 1 = MV.read v y
 		-- use a dummy, all blank line at top and bottom
 		| otherwise = V.map (\_ -> ' ') <$> MV.read v 0
+
+erodeLeftEdge :: V.Vector (V.Vector Char) -> V.Vector (V.Vector Char)
+erodeLeftEdge = V.map (V.reverse) . V.modify erodeEdge . V.map (V.reverse) 
