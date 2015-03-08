@@ -15,7 +15,39 @@ replace old new = map $ \c ->
  - spell, twice. (And the GPL contains several other "new"'s.)
  - -}
 level :: [String]
-level = map (replace '#' ' ')
+level = tutorial ++ gpl ++
+	[ ""
+	, "                   --------"
+	, ""
+	, " (And yes, that's the license of Scroll!)"
+	, " Copyright 2015 by Joey Hess, licensed under GPL3+"
+	, ""
+	, "                   --------"
+	, ""
+	, ""
+	, ""
+	-- clear scrolling is a pun on mariner1
+	, "Oh, look... Clear scrolling ahead! Can't be far to the end now!"
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	, ""
+	]
+
+tutorial :: [String]
+tutorial = map (replace '#' ' ')
 	[ ""
 	, "        You've always been a bookworm.   #"
 	, "You love to read, to explore the magic of#words,"
@@ -69,34 +101,6 @@ level = map (replace '#' ' ')
 	, "front to back,#and back again. "
 	, "              #"
 	, "                   --------"
-	, ""
-	] ++ gpl ++
-	[ ""
-	, "                   --------"
-	, ""
-	, " (And yes, that's the license of Scroll!)"
-	, " Copyright 2015 by Joey Hess, licensed under GPL3+"
-	, ""
-	, "                   --------"
-	, ""
-	, ""
-	, ""
-	, "Oh, look... Clear scrolling ahead! Can't be far to the end now!"
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
-	, ""
 	, ""
 	]
 

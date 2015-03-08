@@ -3,11 +3,33 @@
 module Levels.Coleridge where
 
 import Level.Shuffle
+import Level.Help
 
 import System.Random
 
 level :: Bool -> StdGen -> [String]
-level randomize r = concat $ map (if randomize then shuffle r else asis) kubla
+level randomize r = concat
+	-- We start the level with the scroll already partly read;
+	-- somewhere in the middle of mariner1. Exact point is
+	-- random. 
+	--
+	-- The user will probably flip to the help side,
+	-- and get through the tutorial easily. Then they will
+	-- eventually get stuck somewhere in the GPL, and flip
+	-- back to this side.
+	--
+	-- kubla is more interesting, being internally randomized,
+	-- so it's nice if the user tends to end up in it when they flip
+	-- back. Or, with it just coming into view. So, the amount
+	-- of mariner1 that's used is randomized with that in mind.
+	[ drop 5 $ reverse $ take (length tutorial + extra) $ reverse $ use mariner1
+	, use kubla
+	]
+  where
+	use = concatMap (if randomize then shuffle r else asis)
+	extra
+		| randomize = fst (randomR (1,20) r)
+		| otherwise = 10
 
 kubla :: [Section]
 kubla = 
@@ -86,5 +108,119 @@ kubla =
 	  , "           Kubla Khan"
 	  , "  Samuel Taylor Coleridge, 1797"
 	  , ""
+	  ]
+	]
+
+-- Short lines, so not too many choices, and easier to get stuck,
+-- but not too long paragraphs.
+mariner1 :: [Section]
+mariner1 = map (\l -> FixedSection ("" : l))
+	[ [ "", "", "", "", "", "", "", "" ]
+	, [ "It is an ancient Mariner,"
+	  , "And he stoppeth one of three."
+	  , "'By thy long grey beard and glittering eye,"
+	  , "Now wherefore stopp'st thou me?"
+	  ]
+	, [ "The Bridegroom's doors are opened wide,"
+	  , "And I am next of kin;"
+	  , "The guests are met, the feast is set:"
+	  , "May'st hear the merry din.'"
+	  ]
+	, [ "He holds him with his skinny hand,"
+	  , "'There was a ship,' quoth he."
+	  , "'Hold off! unhand me, grey-beard loon!'"
+	  , "Eftsoons his hand dropt he."
+	  ]
+	, [ "He holds him with his glittering eye--"
+	  , "The Wedding-Guest stood still,"
+	  , "And listens like a three years' child:"
+	  , "The Mariner hath his will."
+	  ]
+	, [ "The Wedding-Guest sat on a stone:"
+	  , "He cannot choose but hear;"
+	  , "And thus spake on that ancient man,"
+	  , "The bright-eyed Mariner."
+	  ]
+	, [ "'The ship was cheered, the harbour cleared,"
+	  , "Merrily did we drop"
+	  , "Below the kirk, below the hill,"
+	  , "Below the lighthouse top."
+	  ]
+	, [ "The Sun came up upon the left,"
+	  , "Out of the sea came he!"
+	  , "And he shone bright, and on the right"
+	  , "Went down into the sea."
+	  ]
+	, [ "Higher and higher every day,"
+	  , "Till over the mast at noon—'"
+	  , "The Wedding-Guest here beat his breast,"
+	  , "For he heard the loud bassoon."
+	  ]
+	, [ "The bride hath paced into the hall,"
+	  , "Red as a rose is she;"
+	  , "Nodding their heads before her goes"
+	  , "The merry minstrelsy."
+	  ]
+	, [ "The Wedding-Guest he beat his breast,"
+	  , "Yet he cannot choose but hear;"
+	  , "And thus spake on that ancient man,"
+	  , "The bright-eyed Mariner."
+	  ]
+	, [ "And now the STORM-BLAST came, and he"
+	  , "Was tyrannous and strong:"
+	  , "He struck with his o'ertaking wings,"
+	  , "And chased us south along."
+	  ]
+	, [ "With sloping masts and dipping prow,"
+	  , "As who pursued with yell and blow"
+	  , "Still treads the shadow of his foe,"
+	  , "And forward bends his head,"
+	  , "The ship drove fast, loud roared the blast,"
+	  , "And southward aye we fled."
+	  ]
+	, [ "And now there came both mist and snow,"
+	  , "And it grew wondrous cold:"
+	  , "And ice, mast-high, came floating by,"
+	  , "As green as emerald."
+	  ]
+	, [ "And through the drifts the snowy clifts"
+	  , "Did send a dismal sheen:"
+	  , "Nor shapes of men nor beasts we ken—"
+	  , "The ice was all between."
+	  ]
+	, [ "The ice was here, the ice was there,"
+	  , "The ice was all around:"
+	  , "It cracked and growled, and roared and howled,"
+	  , "Like noises in a swound!"
+	  ]
+	, [ "At length did cross an Albatross,"
+	  , "Thorough the fog it came;"
+	  , "As if it had been a Christian soul,"
+	  , "We hailed it in God's name."
+	  ]
+	, [ "It ate the food it ne'er had eat,"
+	  , "And round and round it flew."
+	  , "The ice did split with a thunder-fit;"
+	  , "The helmsman steered us through!"
+	  ]
+	, [ "And a good south wind sprung up behind;"
+	  , "The Albatross did follow,"
+	  , "And every day, for food or play,"
+	  , "Came to the mariner's hollo!"
+	  ]
+	, [ "In mist or cloud, on mast or shroud,"
+	  , "It perched for vespers nine;"
+	  , "Whiles all the night, through fog-smoke white,"
+	  , "Glimmered the white Moon-shine.'"
+	  ]
+	, [ "'God save thee, ancient Mariner!"
+	  , "From the fiends, that plague thee thus!—"
+	  , "Why look'st thou so?'—With my cross-bow"
+	  , "I shot the ALBATROSS. "
+	  ]
+	, [ "   The Rime of the Ancient Mariner"
+	  , "    Samuel Taylor Coleridge, 1834"
+	  , ""
+	  , "             ~~~~~~~"
 	  ]
 	]
