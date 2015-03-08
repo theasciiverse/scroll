@@ -35,6 +35,7 @@ data View = View
 	{ viewVisible :: Vector (Vector Char)
 	, viewMessages :: [String]
 	, viewStatusLine :: String
+	, viewPlayer :: Player
 	}
 
 type Pos = (Int, Int) -- x, y (from upper left corner)

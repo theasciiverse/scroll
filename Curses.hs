@@ -24,10 +24,10 @@ displayView view = loop (viewVisible view) 0 0
 
 		let (ytrimmer, yoff) = viewPort ydelta ymax (V.length yv)
 		let yvtrimmed = ytrimmer yv
+
 		let xsample = V.head yv
 		let (xtrimmer, xoff) = viewPort xdelta xmax (V.length xsample)
 		let xoffI = fromIntegral xoff
-		-- TODO: move up and down
 
 		updateWindow w $ do
 			let clearline = drawLineH (Just (Glyph ' ' [])) xmaxI
@@ -44,7 +44,11 @@ displayView view = loop (viewVisible view) 0 0
 			moveCursor (ymaxI-1) 0
 			clearline
 			drawString $ viewStatusLine view ++ " " ++ show (ydelta, xdelta, xoff, xmax)
+
+			let (headx, heady) = playerHeadPos (viewPlayer view)
+			moveCursor (fromIntegral headx) (fromIntegral heady)
 		render
+
 		ev <- getEvent w Nothing
 		case ev of
 			Just (EventSpecialKey KeyLeftArrow) -> loop yv (xdelta+1) ydelta

@@ -12,6 +12,7 @@ mkView s = do
 		<$> visible
 		<*> pure (messages s)
 		<*> pure (statusLine (player s))
+		<*> pure (player s)
 	-- messages are in the view, so remove from status
 	let s' = s { messages = [] }
 	return (view, s')
