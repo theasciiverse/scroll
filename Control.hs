@@ -11,7 +11,7 @@ import Level.Border
 
 mainLoop :: Step
 mainLoop (EventCharacter '?') = flipScroll
-mainLoop (EventCharacter 'u') = flipScroll
+mainLoop (EventCharacter 'd') = flipScroll -- 'd'ive
 mainLoop (EventCharacter 'Q') = checkQuit
 mainLoop (EventCharacter 'h') = goLeft
 mainLoop (EventCharacter 'j') = goDown
@@ -32,30 +32,36 @@ background job = fork job continue
 flipScroll :: M NextStep
 flipScroll = do
 	s <- get
-	put (flipOver s)
+	let s' = flipOver s
+	put s' { player = dive (player s') }
 	background $ do
 		unless (scrollHasFlipped s) $
-			showMessage "You poke through a crack in the scroll, to its back!"
+			showMessage "You dive through a crack in the scroll, to its back!"
 		next $ const $
 			clearMessage >> endThread
+  where
 
 goLeft :: M NextStep
-goLeft = move pred id
+goLeft = move pred id '<'
 
 goRight :: M NextStep
-goRight = move succ id
+goRight = move succ id '>'
 
 goUp :: M NextStep
-goUp = move id pred
+goUp = move id pred '^'
 
 goDown :: M NextStep
-goDown = move id succ
+goDown = move id succ 'v'
 
-move :: (Int -> Int) -> (Int -> Int) -> M NextStep
-move fx fy = do
+move :: (Int -> Int) -> (Int -> Int) -> Char -> M NextStep
+move fx fy bodychar = do
 	p <- gets player
-	let (x, y) = playerHeadPos p
+	let oldpos@(x, y) = playerHead p
 	let newpos@(x', y') = (fx x, fy y)
+	let p' = p
+		{ playerHead = newpos
+		, playerBody = shiftBody p $ Segment oldpos bodychar CurrentSide
+		}
 	maxx <- worldWidth
 	maxy <- worldHeight
 	if x' < 0 || y' < 0 || x' >= maxx || y' >= maxy
@@ -65,10 +71,26 @@ move fx fy = do
 			if isBoundry c
 				then continue
 				else do
-					let p' = p { playerHeadPos = newpos }
 					modify $ \w -> w { player = p' }
 					continue
 
+shiftBody :: Player -> Segment -> [Segment]
+shiftBody p segment
+	| length (playerBody p) >= playerLen p = segment : shrinkBody p
+	| otherwise = segment : playerBody p
+
+shrinkBody :: Player -> [Segment]
+shrinkBody = reverse . drop 1 . reverse . playerBody
+
+shrinkPlayer :: Player -> Player
+shrinkPlayer p = p { playerBody = shrinkBody p }
+
+-- One body segment is used to go through the scroll,
+-- unless the most recent segment is already inside,
+dive :: Player -> Player
+dive p = case head (playerBody p) of
+	Segment _ _ InSide -> p
+	_ -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide) }
 
 checkQuit :: M NextStep
 checkQuit = do
@@ -87,4 +109,4 @@ gameOver = putStrLn "Game Over"
 escapedScroll :: M NextStep
 escapedScroll = do
 	showMessage "You escaped the scroll! You win!"
-	next $ \_ -> endThread
+	next $ const endThread

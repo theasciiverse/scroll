@@ -16,16 +16,6 @@ mkView s = View
 		-- TODO: add display of player and actors
 		return v
 
-statusLine :: Player -> String
-statusLine p = unwords
-	[ "Length:"
-	, pad 4 $ show $ playerLen p
-	, "Scroll depth:"
-	, pad 4 $ show $ maximum $ map snd $ playerHeadPos p : playerBodyPos p
-	]
-  where
-	pad n s = s ++ replicate (n - length s) ' '
-
 {- Calculates a viewport into a vector that may be larger than the screen.
  - 
  - Given an delta to shift the viewport and the number of items that will

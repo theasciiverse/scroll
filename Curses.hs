@@ -10,14 +10,40 @@ import View
 
 inCurses :: Curses a -> IO a
 inCurses a = runCurses $ do
+	-- perversely, this makes the cursor be displayed,
+	-- which is what we want, as it's over the head of the worm
+	void $ setCursorMode CursorInvisible
 	setEcho False
 	a
 
-drawHead :: View -> Update ()
-drawHead view = do
-	let (headx, heady) = playerHeadPos (viewPlayer view)
-	moveCursor (fromIntegral heady) (fromIntegral headx)
+putGlyph :: Glyph -> Update ()
+putGlyph g = drawLineH (Just g) 1
+
+headGlyph :: Glyph
+headGlyph = Glyph '@' [AttributeStandout]
+
+bodyGlyph :: Char -> Glyph
+bodyGlyph c = Glyph c [AttributeBold]
+
+drawPlayer :: Player -> Update ()
+drawPlayer p = do
+	-- draw the body from the last segment to first, since
+	-- segments sometimes sit on top of other segments.
+	forM_ (reverse $ playerBody p)
+		drawSegment
+
+	-- draw head last so the cursor is over it
+	let (x, y) = playerHead p
+	moveCursor (fromIntegral y) (fromIntegral x)
 	putGlyph headGlyph
+  where
+	
+drawSegment :: Segment -> Update ()
+drawSegment (Segment (x, y) c side)
+	| side == CurrentSide = do
+		moveCursor (fromIntegral y) (fromIntegral x)
+		putGlyph (bodyGlyph c)
+	| otherwise = return ()
 
 displayView :: View -> Curses Event
 displayView view = loop (viewVisible view) 0 0
@@ -49,7 +75,7 @@ displayView view = loop (viewVisible view) 0 0
 						moveCursor yI xoffI
 						drawString cs
 
-			drawHead view
+			drawPlayer (viewPlayer view)
 		render
 
 		let again = loop yv xdelta ydelta
@@ -60,9 +86,3 @@ displayView view = loop (viewVisible view) 0 0
 			Just EventResized -> again
 			Just ev -> return ev
 			_ -> again
-
-putGlyph :: Glyph -> Update ()
-putGlyph g = drawLineH (Just g) 1
-
-headGlyph :: Glyph
-headGlyph = Glyph '@' [AttributeStandout]

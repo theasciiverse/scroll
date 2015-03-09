@@ -41,7 +41,7 @@ clearMessage = showMessage ""
 showStats :: M ()
 showStats = do
 	s <- get
-	let (_, y) = playerHeadPos $ player s
+	let (_, y) = playerHead $ player s
 	let totallen = MV.length (world s) + MV.length (fst $ buffer s)
 	let p = percentage (fromIntegral totallen) (fromIntegral y)
 	x <- statOffset
@@ -53,7 +53,7 @@ showHint = do
 	s <- get
 	writeHint $ 
 		if scrollHasFlipped s
-			then "u:under"
+			then "d:dive"
 			else "?:help"
 
 hideHint :: M ()
@@ -65,7 +65,7 @@ writeHint s = do
 	inEndCap x s
 
 hintSz :: Int
-hintSz = length "u:under"
+hintSz = length "d:dive"
 
 hintOffset :: M Int
 hintOffset = do
