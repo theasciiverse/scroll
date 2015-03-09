@@ -4,8 +4,8 @@ import UI.NCurses (Curses, screenSize, Event(..))
 import System.Environment
 
 import Types
-import Time
 import World
+import Control
 import Curses
 import Level
 import Rand
