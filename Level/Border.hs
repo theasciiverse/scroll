@@ -243,10 +243,10 @@ addCap v = do
 
 	MV.write v 0 =<< cap1
 	MV.write v 1 =<< cap2
-	above <- V.freeze =<< MV.read v end
+	above <- V.freeze =<< MV.read v (end - 2)
 	c <- cap1
-	MV.write v (end-1) c
 	joinCap above c
+	MV.write v (end-1) c
 	MV.write v end =<< cap2
   where
 	vec = V.thaw . V.fromList
@@ -267,15 +267,16 @@ addCap v = do
 joinCap :: forall s. V.Vector Char -> MV.MVector s Char -> ST s ()
 joinCap above v = forM_ [0..V.length above - 1] $ \x -> do
 	c <- MV.read v x
-	when (isBoundry c) $
-		MV.write v x $ if isBorder (above ! x)
+	when (isBoundry c) $ MV.write v x $ 
+		if isBorder (above ! x) || x == leftborder || x == rightborder
 			then border
-			else if x >= leftborder && x <= rightborder
-				then if x `mod` 5 == 0 || pred x `mod` 5 == 0
-					then cap
-					else ' '
-				else cap
+			else if dashy x || x < leftborder || x > rightborder
+				then cap
+				else ' '
   where
 	leftborder = findborder above
 	rightborder = V.length above - 1 - findborder (V.reverse above)
 	findborder = V.length . V.takeWhile (not . isBorder)
+	dashy x = x == leftborder + 1 || x == rightborder -1 || x `mod` 5 == 0 || pred x `mod` 5 == 0
+
+

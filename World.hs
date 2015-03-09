@@ -32,12 +32,12 @@ makeWorld ls screenheight = do
 	(frontv, backv) = levelVectors ls
 
 	-- 2 for each end of scroll
-	scrollsize = fromIntegral $ screenheight - 5
+	scrollsize = fromIntegral $ screenheight - 4
 
 	setup :: V.Vector (V.Vector Char) -> ST RealWorld (World, Vec2 Char)
 	setup v = do
 		mv <- V.mapM V.thaw v
-		let (w, b) = V.splitAt scrollsize mv
+		let (w, b) = V.splitAt (scrollsize - 1) mv
 		-- grow for scroll cap
 		let p = V.singleton (w ! 0)
 		let w' = V.concat [p,p,w,p,p]
