@@ -22,10 +22,10 @@ data S = S
 	{ world :: World
 	, flipSide :: World
 	, player :: Player
-	, scrollHasFlipped :: Bool
 	, buffer :: (World, World)
 	, peruser :: Peruser
 	, randSource :: Rand
+	, helpShown :: Bool
 	}
 
 data Peruser = Peruser
@@ -34,7 +34,7 @@ data Peruser = Peruser
 	}
 
 instance Default Peruser where
-	def = Peruser 2 2
+	def = Peruser 5 5
 
 data Side = CurrentSide | FlipSide | InSide
 	deriving (Eq)
@@ -87,7 +87,6 @@ instance Flippable S where
 		{ world = flipSide s
 		, flipSide = world s
 		, player = flipOver (player s)
-		, scrollHasFlipped = True
 		, buffer = swap (buffer s)
 		}
 

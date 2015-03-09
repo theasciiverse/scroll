@@ -59,7 +59,7 @@ showHint :: M ()
 showHint = do
 	s <- get
 	writeHint $ 
-		if scrollHasFlipped s
+		if helpShown s
 			then "d:dive"
 			else "?:help"
 

@@ -41,9 +41,9 @@ flipScroll :: M NextStep
 flipScroll = do
 	s <- get
 	let s' = flipOver s
-	put s' { player = dive (player s') }
+	put s' { player = dive (player s'), helpShown = True }
 	background $ do
-		unless (scrollHasFlipped s) $
+		unless (helpShown s) $
 			showMessage "You dive through a crack in the scroll, to its back!"
 		next $ const $
 			clearMessage >> endThread

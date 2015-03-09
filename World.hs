@@ -26,10 +26,10 @@ makeWorld ls screenheight r = do
 		{ world = front
 		, flipSide = back
 		, player = def
-		, scrollHasFlipped = False
 		, buffer = (frontbuf, backbuf)
 		, peruser = def
 		, randSource = r
+		, helpShown = False
 		}
 	execStateT startingPosition s
   where
