@@ -2,12 +2,13 @@ module Level where
 
 import Level.Help
 import Level.Border
+import Types
 
 import qualified Data.Vector as V
 import Data.Vector ((!))
 
 -- back is cut or padded to be same length as front
-levelVectors :: [String] -> (V.Vector (V.Vector Char), V.Vector (V.Vector Char))
+levelVectors :: Level -> (V.Vector (V.Vector Char), V.Vector (V.Vector Char))
 levelVectors front = (frontv, backv)
   where
 	frontv = addBorder front
@@ -30,3 +31,7 @@ levelVectors front = (frontv, backv)
 	makeempty c
 		| isBorder c = c
 		| otherwise = ' '
+
+emptyLevel :: Level -> Bool
+emptyLevel [] = True
+emptyLevel ls = all null ls

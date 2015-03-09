@@ -5,6 +5,7 @@ module Level.Coleridge where
 import Types
 import Level.Shuffle
 import Level.Help
+import Rand
 
 import System.Random
 
@@ -22,15 +23,15 @@ import System.Random
 -- up in it when they flip back. Or, with it just
 -- coming into view. So, the amount of mariner1 that's
 -- used is randomized with that in mind.
-level :: Maybe StdGen -> Level
+level :: Rand -> Level
 level r = concat
 	[ final (length tutorial + extra) $ concat $ rand mariner1body
 	, concat $ rand mariner1end
 	, concatMap rand kubla
 	]
   where
-	rand = maybe asis shuffle r
-	extra = maybe 10 (fst . randomR (1,20)) r
+	rand = withStdGen r asis shuffle
+	extra = withStdGen r 10 (fst . randomR (1,20))
 	final n = reverse . take n . reverse
 
 kubla :: [Section String]

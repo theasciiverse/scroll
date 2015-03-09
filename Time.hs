@@ -38,4 +38,4 @@ checkQuit = do
 		_ -> continue
 
 gameOver :: IO ()
-gameOver = return ()
+gameOver = putStrLn "Game Over"

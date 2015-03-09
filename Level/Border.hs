@@ -1,19 +1,20 @@
 {-# LANGUAGE RankNTypes #-}
 
-module Level.Border (border, isBorder, addBorder) where
+module Level.Border (border, isBoundry, addBorder, joinCap) where
 
 import qualified Data.Vector as V
 import Data.Vector ((!))
 import qualified Data.Vector.Mutable as MV
 import Control.Monad.ST
 import Control.Monad
+import Data.Monoid
 import Data.Char
 import Control.Applicative
 
 import Types
 
 addBorder :: Level -> V.Vector (V.Vector Char)
-addBorder = erodeLeftEdge . V.modify transform
+addBorder = addCap . erodeLeftEdge . V.modify transform
 	. V.fromList . map V.fromList 
 	. trimTrailingEmptyLines
 	. padSameWidth . map deTab
@@ -21,8 +22,17 @@ addBorder = erodeLeftEdge . V.modify transform
 border :: Char
 border = '|'
 
+cap :: Char
+cap = '_'
+
 isBorder :: Char -> Bool
 isBorder c = c == border
+
+isCap :: Char -> Bool
+isCap c = c == cap
+
+isBoundry :: Char -> Bool
+isBoundry c = isBorder c || isCap c
 
 deTab :: String -> String
 deTab = concatMap go
@@ -216,3 +226,41 @@ addArt area x mv
 	| isBorder (areaAbove area ! x) = MV.write mv x '`'
 	| isBorder (areaBelow area ! x) = MV.write mv x ','
 	| otherwise = return ()
+
+addCap :: V.Vector (V.Vector Char) -> V.Vector (V.Vector Char)
+addCap v = V.concat
+	[ V.fromList
+		[           vec $ "  _"..."_  "
+		,           vec $ "=(_"..."_)="
+		]
+	, V.map pad v
+	, V.fromList
+		[ joincap $ vec $ "  _"..."_  "
+		,           vec $ "=(_"..."_)="
+		]
+	]
+  where
+	len = V.length (v ! 0)
+	mid = replicate (len - 2) '_'
+	a ... b = a ++ mid ++ b
+	vec = V.fromList
+	joincap = V.modify $ joinCap $ pad $ V.last v
+	pad l = V.replicate 2 ' ' <> l <> V.replicate 2 ' '
+
+-- Updates the line that joins the cap to the bottom of the scroll,
+-- drawing border symbols to match the line just above.
+--
+--       | lorem ipsum dolor ||||||||||||||| 
+--   ____|___________________|||||||||||||||_______
+-- =(______________________________________________)=
+--
+-- This needs to be called each time the scroll is rolled up more.
+joinCap :: forall s. V.Vector Char -> MV.MVector s Char -> ST s ()
+joinCap above v = forM_ [0..V.length above-1] $ \x -> do
+	c <- MV.read v x
+	if isBoundry c
+		then MV.write v x $
+			if isBorder (above ! x)
+				then border
+				else cap
+		else return ()

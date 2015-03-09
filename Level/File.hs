@@ -2,11 +2,15 @@ module Level.File (level) where
 
 import Types
 import Level.Shuffle
+import Rand
 
-import System.Random
 import Control.Applicative
 
-level :: Maybe StdGen -> FilePath -> IO Level
-level mr f = do
+level :: Rand -> FilePath -> IO Level
+level r f = do
 	ls <- lines <$> readFile f
-	return $ maybe ls (\r -> shuffle r (ShuffleableSection ls)) mr
+	return $ rand $ ShuffleableSection ls
+  where
+	rand = case r of
+		Rand g -> shuffle g
+		_ -> asis
