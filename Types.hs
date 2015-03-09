@@ -50,7 +50,7 @@ data Segment = Segment Pos Char Side
 
 instance Default Player where
 	def = Player
-		{ playerHead = (6,6)
+		{ playerHead = (0,0)
 		, playerBody = []
 		, playerLen = 5
 		}

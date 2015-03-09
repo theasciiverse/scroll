@@ -7,6 +7,7 @@ import Types
 import Status
 import Time
 import World
+import Player
 import Level.Border
 
 mainLoop :: Step
@@ -73,24 +74,6 @@ move fx fy bodychar = do
 				else do
 					modify $ \w -> w { player = p' }
 					continue
-
-shiftBody :: Player -> Segment -> [Segment]
-shiftBody p segment
-	| length (playerBody p) >= playerLen p = segment : shrinkBody p
-	| otherwise = segment : playerBody p
-
-shrinkBody :: Player -> [Segment]
-shrinkBody = reverse . drop 1 . reverse . playerBody
-
-shrinkPlayer :: Player -> Player
-shrinkPlayer p = p { playerBody = shrinkBody p }
-
--- One body segment is used to go through the scroll,
--- unless the most recent segment is already inside,
-dive :: Player -> Player
-dive p = case head (playerBody p) of
-	Segment _ _ InSide -> p
-	_ -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide) }
 
 checkQuit :: M NextStep
 checkQuit = do

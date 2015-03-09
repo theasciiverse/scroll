@@ -13,6 +13,7 @@ import Data.Default
 import Types
 import Level
 import Level.Border
+import Player
 
 -- Creates a new game world from the specified level content.
 makeWorld :: Level -> Integer -> ST RealWorld S
@@ -21,13 +22,14 @@ makeWorld ls screenheight = do
 	(back, backbuf) <- setup backv
 	addCap front
 	addCap back
-	return $ S
+	let s = S
 		{ world = front
 		, flipSide = back
 		, player = def
 		, scrollHasFlipped = False
 		, buffer = (frontbuf, backbuf)
 		}
+	execStateT startingPosition s
   where
 	(frontv, backv) = levelVectors ls
 
