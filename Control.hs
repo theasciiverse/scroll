@@ -55,14 +55,19 @@ move :: (Int -> Int) -> (Int -> Int) -> M NextStep
 move fx fy = do
 	p <- gets player
 	let (x, y) = playerHeadPos p
-	let newpos = (fx x, fy y)
-	c <- readWorld newpos
-	if isBoundry c
-		then continue
+	let newpos@(x', y') = (fx x, fy y)
+	maxx <- worldWidth
+	maxy <- worldHeight
+	if x' < 0 || y' < 0 || x' >= maxx || y' >= maxy
+		then escapedScroll
 		else do
-			let p' = p { playerHeadPos = newpos }
-			modify $ \w -> w { player = p' }
-			continue
+			c <- readWorld newpos
+			if isBoundry c
+				then continue
+				else do
+					let p' = p { playerHeadPos = newpos }
+					modify $ \w -> w { player = p' }
+					continue
 
 
 checkQuit :: M NextStep
@@ -78,3 +83,8 @@ checkQuit = do
 
 gameOver :: IO ()
 gameOver = putStrLn "Game Over"
+
+escapedScroll :: M NextStep
+escapedScroll = do
+	showMessage "You escaped the scroll! You win!"
+	next $ \_ -> endThread

@@ -13,6 +13,12 @@ inCurses a = runCurses $ do
 	setEcho False
 	a
 
+drawHead :: View -> Update ()
+drawHead view = do
+	let (headx, heady) = playerHeadPos (viewPlayer view)
+	moveCursor (fromIntegral heady) (fromIntegral headx)
+	putGlyph headGlyph
+
 displayView :: View -> Curses Event
 displayView view = loop (viewVisible view) 0 0
   where
@@ -43,9 +49,7 @@ displayView view = loop (viewVisible view) 0 0
 						moveCursor yI xoffI
 						drawString cs
 
-			let (headx, heady) = playerHeadPos (viewPlayer view)
-			moveCursor (fromIntegral heady) (fromIntegral headx)
-			putGlyph headGlyph		
+			drawHead view
 		render
 
 		let again = loop yv xdelta ydelta
@@ -56,15 +60,6 @@ displayView view = loop (viewVisible view) 0 0
 			Just EventResized -> again
 			Just ev -> return ev
 			_ -> again
-
-		{-
-		case ev of
-			Just (EventSpecialKey KeyLeftArrow) -> loop yv (xdelta+1) ydelta
-			Just (EventSpecialKey KeyRightArrow) -> loop yv (xdelta-1) ydelta
-			Just (EventSpecialKey KeyUpArrow) -> loop yv xdelta (ydelta+1)
-			Just (EventSpecialKey KeyDownArrow) -> loop yv xdelta (ydelta-1)
-			_ -> loop yv xdelta ydelta
-		-}
 
 putGlyph :: Glyph -> Update ()
 putGlyph g = drawLineH (Just g) 1
