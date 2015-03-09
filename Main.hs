@@ -1,6 +1,6 @@
 import Control.Monad.ST
 import Control.Monad.State.Strict
-import UI.NCurses (Curses)
+import UI.NCurses (Curses, screenSize)
 import System.Environment
 
 import Types
@@ -22,11 +22,11 @@ main = do
 	level <- liftIO $ getLevel rand args
 	if emptyLevel level
 		then gameOver
-		else do
-			s <- liftIO $ stToIO $ makeWorld level
-			inCurses $ do
-				liftIO prepInput
-				run s mainLoop ' '
+		else inCurses $ do
+			(ymax, _) <- screenSize
+			s <- liftIO $ stToIO $ makeWorld level ymax
+			liftIO prepInput
+			run s mainLoop ' '
 
 run :: S -> Step -> Input -> Curses ()
 run s a input = do

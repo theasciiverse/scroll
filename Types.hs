@@ -18,6 +18,7 @@ data S = S
 	, flipSide :: World
 	, player :: Player
 	, scrollHasFlipped :: Bool
+	, buffer :: (Vec2 Char, Vec2 Char)
 	}
 
 flipOver :: S -> S

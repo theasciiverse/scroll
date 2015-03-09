@@ -1,6 +1,6 @@
 {-# LANGUAGE RankNTypes #-}
 
-module Level.Border (border, isBoundry, addBorder, joinCap) where
+module Level.Border (border, isBoundry, addBorder, addCap, joinCap) where
 
 import qualified Data.Vector as V
 import Data.Vector ((!))
@@ -14,7 +14,7 @@ import Control.Applicative
 import Types
 
 addBorder :: Level -> V.Vector (V.Vector Char)
-addBorder = addCap . erodeLeftEdge . V.modify transform
+addBorder = padForCap . erodeLeftEdge . V.modify transform
 	. V.fromList . map V.fromList 
 	. trimTrailingEmptyLines
 	. padSameWidth . map deTab
@@ -228,26 +228,29 @@ addArt area x mv
 	| isBorder (areaBelow area ! x) = MV.write mv x ','
 	| otherwise = return ()
 
-addCap :: V.Vector (V.Vector Char) -> V.Vector (V.Vector Char)
-addCap v = V.concat
-	[ V.fromList
-		[           vec $ "  _"..."_  "
-		,           vec $ "=(_"..."_)="
-		]
-	, v'
-	, V.fromList
-		[ joincap $ vec $ "  _"..."_  "
-		,           vec $ "=(_"..."_)="
-		]
-	]
+padForCap :: V.Vector (V.Vector Char) -> V.Vector (V.Vector Char)
+padForCap = V.map pad
   where
-	len = V.length (v ! 0)
-	mid = replicate (len - 2) '_'
-	a ... b = a ++ mid ++ b
-	vec = V.fromList
-	joincap = V.modify $ joinCap $ V.last v'
 	pad l = V.replicate 2 ' ' <> l <> V.replicate 2 ' '
-	v' = V.map pad v
+
+addCap :: forall s. MV.MVector s (MV.MVector s Char) -> ST s ()
+addCap v = do
+	len <- MV.length <$> MV.read v 0
+	let mid = replicate (len - 6) '_'
+	let a ... b = a ++ mid ++ b
+	let cap1 = vec $ "  _"..."_  "
+	let cap2 = vec $ "=(_"..."_)="
+
+	MV.write v 0 =<< cap1
+	MV.write v 1 =<< cap2
+	above <- V.freeze =<< MV.read v end
+	c <- cap1
+	MV.write v (end-1) c
+	joinCap above c
+	MV.write v end =<< cap2
+  where
+	vec = V.thaw . V.fromList
+	end = MV.length v - 1
 
 -- Updates the line that joins the cap to the bottom of the scroll,
 -- drawing border symbols to match the line just above.

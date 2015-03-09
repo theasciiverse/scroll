@@ -5,26 +5,45 @@ module World where
 import Control.Monad.ST
 import Control.Monad.State.Strict
 import qualified Data.Vector as V
+import Data.Vector ((!))
 import qualified Data.Vector.Mutable as MV
 import Control.Applicative
 import Data.Default
 
 import Types
 import Level
+import Level.Border
 
 -- Creates a new game world from the specified level content.
-makeWorld :: Level -> ST RealWorld S
-makeWorld ls = execStateT go =<< S
-	<$> thaw2 frontv
-	<*> thaw2 backv
-	<*> pure def
-	<*> pure False
+makeWorld :: Level -> Integer -> ST RealWorld S
+makeWorld ls screenheight = do
+	(front, frontbuf) <- setup frontv
+	(back, backbuf) <- setup backv
+	addCap front
+	addCap back
+	return $ S
+		{ world = front
+		, flipSide = back
+		, player = def
+		, scrollHasFlipped = False
+		, buffer = (frontbuf, backbuf)
+		}
   where
 	(frontv, backv) = levelVectors ls
-	thaw2 = V.thaw <=< V.mapM V.thaw
-	go = do
-		return ()
-		-- todo place player at a reasonable starting spot
+
+	-- 2 for each end of scroll
+	scrollsize = fromIntegral $ screenheight - 5
+
+	setup :: V.Vector (V.Vector Char) -> ST RealWorld (World, Vec2 Char)
+	setup v = do
+		mv <- V.mapM V.thaw v
+		let (w, b) = V.splitAt scrollsize mv
+		-- grow for scroll cap
+		let p = V.singleton (w ! 0)
+		let w' = V.concat [p,p,w,p,p]
+		(,)
+			<$> V.thaw w'
+			<*> V.thaw b
 
 worldWidth :: M Int
 worldWidth = withWorld $ \w ->
