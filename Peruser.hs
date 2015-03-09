@@ -127,7 +127,7 @@ shiftScrollUp = put . flipOver =<< go . flipOver =<< go =<< get
   where
 	go s = lift $ do
 		let w = world s 
-		let b = fst (buffer s)
+		let b = fst (bottomBuffer s)
 		if MV.null b
 			then do
 				MV.swap w 2 1
@@ -144,4 +144,4 @@ shiftScrollUp = put . flipOver =<< go . flipOver =<< go =<< get
 				cap <- MV.read w (lastline+1)
 				above <- V.freeze new
 				joinCap above cap
-				return $ s { buffer = (b', snd (buffer s)) }
+				return $ s { bottomBuffer = (b', snd (bottomBuffer s)) }

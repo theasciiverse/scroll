@@ -95,7 +95,11 @@ showStats :: M ()
 showStats = do
 	s <- get
 	let (_, y) = playerHead $ player s
-	let totallen = MV.length (world s) + MV.length (fst $ buffer s)
+	let totallen = sum
+		[ topBuffer s
+		, MV.length $ world s
+		, MV.length $ fst $ bottomBuffer s
+		]
 	let p = percentage (fromIntegral totallen) (fromIntegral y)
 	x <- statOffset
 	inEndCap x (showPercentage p ++ "    ")

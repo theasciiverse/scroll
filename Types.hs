@@ -22,7 +22,8 @@ data S = S
 	{ world :: World
 	, flipSide :: World
 	, player :: Player
-	, buffer :: (World, World)
+	, bottomBuffer :: (World, World)
+	, topBuffer :: Int
 	, peruser :: Peruser
 	, randSource :: Rand
 	, helpShown :: Bool
@@ -88,7 +89,7 @@ instance Flippable S where
 		{ world = flipSide s
 		, flipSide = world s
 		, player = flipOver (player s)
-		, buffer = swap (buffer s)
+		, bottomBuffer = swap (bottomBuffer s)
 		}
 
 instance Flippable Player where
