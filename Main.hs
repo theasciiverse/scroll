@@ -1,12 +1,11 @@
 import Control.Monad.ST
 import Control.Monad.State.Strict
-import UI.NCurses (Curses, screenSize)
+import UI.NCurses (Curses, screenSize, Event(..))
 import System.Environment
 
 import Types
 import Time
 import World
-import Input
 import Curses
 import Level
 import Rand
@@ -25,14 +24,13 @@ main = do
 		else inCurses $ do
 			(ymax, _) <- screenSize
 			s <- liftIO $ stToIO $ makeWorld level ymax
-			liftIO prepInput
-			run s mainLoop ' '
+			run s mainLoop EventResized
 
-run :: S -> Step -> Input -> Curses ()
+run :: S -> Step -> Event -> Curses ()
 run s a input = do
 	(NextStep view n, s') <- liftIO $ stToIO $ runStateT (a input) s
-	displayView view
-	maybe (liftIO gameOver) (\a' -> run s' a' =<< liftIO getInput) n
+	event <- displayView view
+	maybe (liftIO gameOver) (\a' -> run s' a' event) n
 
 getLevel :: Rand -> [String] -> IO Level
 getLevel r [] = return $ Level.Coleridge.level r

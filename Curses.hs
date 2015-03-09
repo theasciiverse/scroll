@@ -13,7 +13,7 @@ inCurses a = runCurses $ do
 	setEcho False
 	a
 
-displayView :: View -> Curses ()
+displayView :: View -> Curses Event
 displayView view = loop (viewVisible view) 0 0
   where
 	loop yv xdelta ydelta = do
@@ -47,10 +47,20 @@ displayView view = loop (viewVisible view) 0 0
 			moveCursor (fromIntegral headx) (fromIntegral heady)
 		render
 
-		ev <- getEvent w Nothing
+		let again = loop yv xdelta ydelta
+		mev <- getEvent w Nothing
+		case mev of
+			Just (EventMouse _ _) -> again
+			Just (EventUnknown _) -> again
+			Just EventResized -> again
+			Just ev -> return ev
+			_ -> again
+
+		{-
 		case ev of
 			Just (EventSpecialKey KeyLeftArrow) -> loop yv (xdelta+1) ydelta
 			Just (EventSpecialKey KeyRightArrow) -> loop yv (xdelta-1) ydelta
 			Just (EventSpecialKey KeyUpArrow) -> loop yv xdelta (ydelta+1)
 			Just (EventSpecialKey KeyDownArrow) -> loop yv xdelta (ydelta-1)
 			_ -> loop yv xdelta ydelta
+		-}

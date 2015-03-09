@@ -33,6 +33,9 @@ inEndCap x s = do
 showMessage :: String -> M ()
 showMessage msg = inEndCap 4 (msg ++ repeat ' ')
 
+clearMessage :: M ()
+clearMessage = showMessage ""
+
 -- Displays stats (currently, only player depth percent), in
 -- scroll end cap left side.
 showStats :: M ()

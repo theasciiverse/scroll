@@ -6,6 +6,7 @@ import Data.Vector.Mutable (MVector)
 import Data.Vector (Vector)
 import Data.Default
 import Data.Tuple
+import UI.NCurses (Event)
 
 -- Most code that updates the world runs in this monad stack.
 type M = StateT S (ST RealWorld)
@@ -57,7 +58,7 @@ instance Default Player where
 
 -- Calculates a new state of the world based on the provided Input.
 -- Returns new View, and a continuation to handle the next step.
-type Step = Input -> M NextStep
+type Step = Event -> M NextStep
 data NextStep = NextStep View (Maybe Step)
 
 type Level = [String]

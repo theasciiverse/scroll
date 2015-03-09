@@ -1,19 +1,23 @@
 module Time where
 
 import Control.Monad.State.Strict
+import UI.NCurses (Event(..), Key(..))
 
 import Types
 import Status
 import View
 
 mainLoop :: Step
-mainLoop 'Q' = checkQuit
-mainLoop 'h' = undefined
-mainLoop 'j' = undefined
-mainLoop 'k' = undefined
-mainLoop 'l' = undefined
-mainLoop i = do
-	continue
+mainLoop (EventCharacter 'Q') = checkQuit
+mainLoop (EventCharacter 'h') = goLeft
+mainLoop (EventCharacter 'j') = goDown
+mainLoop (EventCharacter 'k') = goUp
+mainLoop (EventCharacter 'l') = goRight
+mainLoop (EventSpecialKey KeyLeftArrow) = goLeft
+mainLoop (EventSpecialKey KeyDownArrow) = goDown
+mainLoop (EventSpecialKey KeyUpArrow) = goUp
+mainLoop (EventSpecialKey KeyRightArrow) = goRight
+mainLoop _ = continue
 
 continue :: M NextStep
 continue = next mainLoop
@@ -27,15 +31,29 @@ nextStep a = do
 	showStats
 	view <- lift . mkView =<< get
 	return $ NextStep view a
-	
+
+goLeft :: M NextStep
+goLeft = continue
+
+goRight :: M NextStep
+goRight = continue
+
+goUp :: M NextStep
+goUp = continue
+
+goDown :: M NextStep
+goDown = continue
+
 checkQuit :: M NextStep
 checkQuit = do
 	showMessage "Are you sure you want to quit? [yn]"
 	next $ \i -> case i of
-		'y' -> do
+		EventCharacter 'y' -> do
 			showMessage "Bye!"
 			nextStep Nothing	
-		_ -> continue
+		_ -> do
+			clearMessage
+			continue
 
 gameOver :: IO ()
 gameOver = putStrLn "Game Over"
