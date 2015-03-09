@@ -13,8 +13,6 @@ mainLoop 'j' = undefined
 mainLoop 'k' = undefined
 mainLoop 'l' = undefined
 mainLoop i = do
-	showMessage "Hello, world"
-	showFlip
 	continue
 
 continue :: M NextStep
@@ -25,6 +23,8 @@ next = nextStep . Just
 
 nextStep :: Maybe Step -> M NextStep
 nextStep a = do
+	showFlip
+	showStats
 	view <- lift . mkView =<< get
 	return $ NextStep view a
 	

@@ -6,6 +6,7 @@ import Data.Char
 
 import Types
 import World
+import Utility.Percentage
 
 -- The string will be truncated at the edge of the scroll.
 stringAt :: Pos -> String -> M ()
@@ -26,7 +27,15 @@ stringAt (x, y) s = do
 showMessage :: String -> M ()
 showMessage msg = do
 	y <- worldHeight
-	stringAt (3, y - 1) msg
+	stringAt (4, y - 1) (msg ++ repeat ' ')
+
+-- Displays stats (currently, only player depth percent), in
+-- scroll top cap, upper left.
+showStats :: M ()
+showStats = do
+	s <- get
+	let (_, y) = playerHeadPos $ player s
+	stringAt (6, 0) (show y)
 
 -- Updates the scroll top cap, right hand side, to say
 -- "?:help" if the user has never flipped the scroll before,
