@@ -17,6 +17,7 @@ data S = S
 	{ world :: World
 	, flipSide :: World
 	, player :: Player
+	, scrollHasFlipped :: Bool
 	}
 
 flipOver :: S -> S
@@ -24,6 +25,7 @@ flipOver s = s
 	{ world = flipSide s
 	, flipSide = world s
 	-- TODO: need to reposition player
+	, scrollHasFlipped = True
 	}
 
 type Vec2 a = MVector RealWorld (MVector RealWorld a)

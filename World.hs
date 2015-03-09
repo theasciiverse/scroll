@@ -18,12 +18,20 @@ makeWorld ls = execStateT go =<< S
 	<$> thaw2 frontv
 	<*> thaw2 backv
 	<*> pure def
+	<*> pure False
   where
 	(frontv, backv) = levelVectors ls
 	thaw2 = V.thaw <=< V.mapM V.thaw
-	go = withS $ \s -> do
+	go = do
 		return ()
 		-- todo place player at a reasonable starting spot
+
+worldWidth :: M Int
+worldWidth = withWorld $ \w ->
+	MV.length <$> MV.read w 0
+
+worldHeight :: M Int
+worldHeight = withWorld (return . MV.length)
 
 -- Writes a Char to a position in the world.
 writeWorld :: Pos -> Char -> M ()

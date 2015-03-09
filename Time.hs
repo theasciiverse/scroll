@@ -3,7 +3,7 @@ module Time where
 import Control.Monad.State.Strict
 
 import Types
-import State
+import Status
 import View
 
 mainLoop :: Step
@@ -13,7 +13,8 @@ mainLoop 'j' = undefined
 mainLoop 'k' = undefined
 mainLoop 'l' = undefined
 mainLoop i = do
-	addMessage ("pressed " ++ show i)
+	showMessage "Hello, world"
+	showFlip
 	continue
 
 continue :: M NextStep
@@ -29,10 +30,10 @@ nextStep a = do
 	
 checkQuit :: M NextStep
 checkQuit = do
-	addMessage "Are you sure you want to quit? [yn]"
+	showMessage "Are you sure you want to quit? [yn]"
 	next $ \i -> case i of
 		'y' -> do
-			addMessage "Bye!"
+			showMessage "Bye!"
 			nextStep Nothing	
 		_ -> continue
 

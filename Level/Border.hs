@@ -234,7 +234,7 @@ addCap v = V.concat
 		[           vec $ "  _"..."_  "
 		,           vec $ "=(_"..."_)="
 		]
-	, V.map pad v
+	, v'
 	, V.fromList
 		[ joincap $ vec $ "  _"..."_  "
 		,           vec $ "=(_"..."_)="
@@ -245,8 +245,9 @@ addCap v = V.concat
 	mid = replicate (len - 2) '_'
 	a ... b = a ++ mid ++ b
 	vec = V.fromList
-	joincap = V.modify $ joinCap $ pad $ V.last v
+	joincap = V.modify $ joinCap $ V.last v'
 	pad l = V.replicate 2 ' ' <> l <> V.replicate 2 ' '
+	v' = V.map pad v
 
 -- Updates the line that joins the cap to the bottom of the scroll,
 -- drawing border symbols to match the line just above.
@@ -255,13 +256,23 @@ addCap v = V.concat
 --   ____|___________________|||||||||||||||_______
 -- =(______________________________________________)=
 --
+-- Also inserts some spaces in the line, as both ascii art and to let
+-- the player get into the scroll endcap area. (But, they can only
+-- get there if a message is displayed.) That is how the game is won!
+--
 -- This needs to be called each time the scroll is rolled up more.
 joinCap :: forall s. V.Vector Char -> MV.MVector s Char -> ST s ()
-joinCap above v = forM_ [0..V.length above-1] $ \x -> do
+joinCap above v = forM_ [0..V.length above - 1] $ \x -> do
 	c <- MV.read v x
-	if isBoundry c
-		then MV.write v x $
-			if isBorder (above ! x)
-				then border
+	when (isBoundry c) $
+		MV.write v x $ if isBorder (above ! x)
+			then border
+			else if x >= leftborder && x <= rightborder
+				then if x `mod` 5 == 0 || pred x `mod` 5 == 0
+					then cap
+					else ' '
 				else cap
-		else return ()
+  where
+	leftborder = findborder above
+	rightborder = V.length above - 1 - findborder (V.reverse above)
+	findborder = V.length . V.takeWhile (not . isBorder)
