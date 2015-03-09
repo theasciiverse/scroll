@@ -1,5 +1,7 @@
 module Player where
 
+import Control.Monad.State.Strict
+
 import Types
 
 shiftBody :: Player -> Segment -> [Segment]
@@ -16,9 +18,10 @@ shrinkPlayer p = p { playerBody = shrinkBody p }
 -- One body segment is used to go through the scroll,
 -- unless the most recent segment is already inside,
 dive :: Player -> Player
-dive p = case head (playerBody p) of
-	Segment _ _ InSide -> p
-	_ -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide) }
+dive p = case playerBody p of
+	(Segment _ _ InSide:_) -> p
+	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide) }
+	_ -> p
 
 -- Find a starting position for the player that is
 -- not in a letter, and from which the player can dive to the help level.
@@ -29,3 +32,8 @@ dive p = case head (playerBody p) of
 -- one.
 startingPosition :: M ()
 startingPosition = return ()
+
+-- Moves the player head and each segment up 1 space.
+-- This is called when the scroll moves.
+shiftPlayerUp :: M ()
+shiftPlayerUp = modify $ \s -> s { player = offsetPos (id, pred) (player s) }

@@ -2,7 +2,6 @@ module Level.File (level) where
 
 import Types
 import Level.Shuffle
-import Rand
 
 import Control.Applicative
 

@@ -23,12 +23,13 @@ main = do
 		then gameOver
 		else inCurses $ do
 			(ymax, _) <- screenSize
-			s <- liftIO $ stToIO $ makeWorld level ymax
+			s <- liftIO $ stToIO $ makeWorld level ymax rand
 			run s mainLoop EventResized
 
 run :: S -> Step -> Event -> Curses ()
-run s a input = do
-	(NextStep view n, s') <- liftIO $ stToIO $ runStateT (a input) s
+run s step input = do
+	(NextStep view n, s') <- liftIO $ stToIO $ flip runStateT s $
+		step input
 	event <- displayView view
 	maybe (liftIO gameOver) (\a' -> run s' a' event) n
 

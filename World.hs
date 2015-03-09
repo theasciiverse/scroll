@@ -16,8 +16,8 @@ import Level.Border
 import Player
 
 -- Creates a new game world from the specified level content.
-makeWorld :: Level -> Integer -> ST RealWorld S
-makeWorld ls screenheight = do
+makeWorld :: Level -> Integer -> Rand -> ST RealWorld S
+makeWorld ls screenheight r = do
 	(front, frontbuf) <- setup frontv
 	(back, backbuf) <- setup backv
 	addCap front
@@ -28,6 +28,8 @@ makeWorld ls screenheight = do
 		, player = def
 		, scrollHasFlipped = False
 		, buffer = (frontbuf, backbuf)
+		, peruser = def
+		, randSource = r
 		}
 	execStateT startingPosition s
   where

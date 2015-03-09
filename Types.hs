@@ -1,3 +1,5 @@
+{-# LANGUAGE TypeSynonymInstances, FlexibleInstances #-}
+
 module Types where
 
 import Control.Monad.ST
@@ -7,6 +9,7 @@ import Data.Vector (Vector)
 import Data.Default
 import Data.Tuple
 import UI.NCurses (Event)
+import System.Random (StdGen)
 
 -- Most code that updates the world runs in this monad stack.
 type M = StateT S (ST RealWorld)
@@ -20,8 +23,18 @@ data S = S
 	, flipSide :: World
 	, player :: Player
 	, scrollHasFlipped :: Bool
-	, buffer :: (Vec2 Char, Vec2 Char)
+	, buffer :: (World, World)
+	, peruser :: Peruser
+	, randSource :: Rand
 	}
+
+data Peruser = Peruser
+	{ peruseSpeed :: Int -- ^ lower is faster
+	, peruseCountDown :: Int -- ^ next scroll at 0
+	}
+
+instance Default Peruser where
+	def = Peruser 2 2
 
 data Side = CurrentSide | FlipSide | InSide
 	deriving (Eq)
@@ -37,8 +50,7 @@ data View = View
 
 type Pos = (Int, Int) -- x, y (from upper left corner)
 
-class Positioned a where
-	getPos :: a -> Pos
+type Offset = (Int -> Int, Int -> Int)
 
 data Player = Player
 	{ playerHead :: Pos
@@ -50,16 +62,10 @@ data Segment = Segment Pos Char Side
 
 instance Default Player where
 	def = Player
-		{ playerHead = (0,0)
+		{ playerHead = (6,6)
 		, playerBody = []
 		, playerLen = 5
 		}
-
-instance Positioned Player where
-	getPos = playerHead
-
-instance Positioned Segment where
-	getPos (Segment p _ _) = p
 
 -- Calculates a new state of the world based on the provided Input.
 -- Returns new View, and a continuation to handle the next step.
@@ -90,3 +96,24 @@ instance Flippable Player where
 
 instance Flippable Segment where
 	flipOver (Segment p c s) = Segment p c (flipOver s)
+
+class Positioned a where
+	getPos :: a -> Pos
+	offsetPos :: Offset -> a -> a
+
+instance Positioned Pos where
+	getPos = id
+	offsetPos (fx, fy) (x, y) = (fx x, fy y)
+
+instance Positioned Player where
+	getPos = playerHead
+	offsetPos f p = p
+		{ playerHead = offsetPos f (playerHead p)
+		, playerBody = map (offsetPos f) (playerBody p)
+		}
+
+instance Positioned Segment where
+	getPos (Segment p _ _) = p
+	offsetPos f (Segment p c s) = Segment (offsetPos f p) c s
+
+data Rand = Rand StdGen | DefRand StdGen | NoRand

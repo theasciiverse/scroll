@@ -9,6 +9,7 @@ import Time
 import World
 import Player
 import Level.Border
+import Peruser
 
 mainLoop :: Step
 mainLoop (EventCharacter '?') = flipScroll
@@ -18,14 +19,20 @@ mainLoop (EventCharacter 'h') = goLeft
 mainLoop (EventCharacter 'j') = goDown
 mainLoop (EventCharacter 'k') = goUp
 mainLoop (EventCharacter 'l') = goRight
+mainLoop (EventCharacter '.') = continue -- waste time
 mainLoop (EventSpecialKey KeyLeftArrow) = goLeft
 mainLoop (EventSpecialKey KeyDownArrow) = goDown
 mainLoop (EventSpecialKey KeyUpArrow) = goUp
 mainLoop (EventSpecialKey KeyRightArrow) = goRight
-mainLoop _ = continue
+mainLoop _ = ignore
 
+-- Does not step time
+ignore :: M NextStep
+ignore = next mainLoop
+
+-- Does step time
 continue :: M NextStep
-continue = next mainLoop
+continue = runPeruser =<< next mainLoop
 
 background :: M NextStep -> M NextStep
 background job = fork job continue
@@ -70,7 +77,7 @@ move fx fy bodychar = do
 		else do
 			c <- readWorld newpos
 			if isBoundry c
-				then continue
+				then ignore
 				else do
 					modify $ \w -> w { player = p' }
 					continue
@@ -84,7 +91,7 @@ checkQuit = do
 			endThread
 		_ -> do
 			clearMessage
-			continue
+			ignore
 
 gameOver :: IO ()
 gameOver = putStrLn "Game Over"

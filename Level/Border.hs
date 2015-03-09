@@ -265,18 +265,16 @@ addCap v = do
 --
 -- This needs to be called each time the scroll is rolled up more.
 joinCap :: forall s. V.Vector Char -> MV.MVector s Char -> ST s ()
-joinCap above v = forM_ [0..V.length above - 1] $ \x -> do
-	c <- MV.read v x
-	when (isBoundry c) $ MV.write v x $ 
-		if isBorder (above ! x) || x == leftborder || x == rightborder
-			then border
-			else if dashy x || x < leftborder || x > rightborder
-				then cap
-				else ' '
+joinCap above v = forM_ [2..V.length above - 3] $ \x ->
+	MV.write v x (joiner x)
   where
 	leftborder = findborder above
 	rightborder = V.length above - 1 - findborder (V.reverse above)
 	findborder = V.length . V.takeWhile (not . isBorder)
 	dashy x = x == leftborder + 1 || x == rightborder -1 || x `mod` 5 == 0 || pred x `mod` 5 == 0
-
-
+	joiner x = 
+		if isBorder (above ! x) || x == leftborder || x == rightborder
+			then border
+			else if dashy x || x < leftborder || x > rightborder
+				then cap
+				else ' '

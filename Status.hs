@@ -4,9 +4,11 @@ import Control.Monad
 import Control.Monad.State.Strict
 import Data.Char
 import qualified Data.Vector.Mutable as MV
+import System.Random
 
 import Types
 import World
+import Rand
 import Utility.Percentage
 
 -- The string will be truncated at the edge of the scroll.
@@ -32,6 +34,11 @@ inEndCap x s = do
 -- to fit.
 showMessage :: String -> M ()
 showMessage msg = inEndCap 4 (msg ++ repeat ' ')
+
+showRandomMessage :: [String] -> M ()
+showRandomMessage l = do
+	n <- randM $ randomR (0,length l - 1)
+	showMessage (l !! n)
 
 clearMessage :: M ()
 clearMessage = showMessage ""

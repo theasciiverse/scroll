@@ -2,8 +2,9 @@ module Rand where
 
 import System.Random
 import Control.Applicative
+import Control.Monad.State.Strict
 
-data Rand = Rand StdGen | DefRand StdGen | NoRand
+import Types
 
 getRand :: [String] -> IO (Rand, [String])
 getRand (('-':'r':s):ps) = return $ 
@@ -17,3 +18,13 @@ withStdGen NoRand d _ = d
 withStdGen (Rand r) _ f = f r
 withStdGen (DefRand r) _ f = f r
 
+randM :: (StdGen -> (v, StdGen)) -> M v
+randM f = do
+	r <- gets randSource
+	let (g, mk) = case r of
+		Rand v -> (v, Rand)
+		DefRand v -> (v, DefRand)
+		NoRand -> (mkStdGen 0, \_ -> NoRand)
+	let (v, g') = f g
+	modify $ \s -> s { randSource = mk g' }
+	return v
