@@ -109,7 +109,7 @@ scrollUp cont = do
 				return cont
 	handle HeadCrush = do
 		shiftPlayerUp
-		showMessage "You die."
+		showMessage "You die. Crushed by the scroll."
 		endThread
 
 -- Update both the world and the flipSide the same way for the scroll
