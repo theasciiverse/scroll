@@ -2,9 +2,10 @@ module Types where
 
 import Control.Monad.ST
 import Control.Monad.State.Strict
-import Data.Vector.Mutable
-import Data.Vector
+import Data.Vector.Mutable (MVector)
+import Data.Vector (Vector)
 import Data.Default
+import Data.Tuple
 
 -- Most code that updates the world runs in this monad stack.
 type M = StateT S (ST RealWorld)
@@ -27,6 +28,7 @@ flipOver s = s
 	, flipSide = world s
 	-- TODO: need to reposition player
 	, scrollHasFlipped = True
+	, buffer = swap (buffer s)
 	}
 
 type Vec2 a = MVector RealWorld (MVector RealWorld a)

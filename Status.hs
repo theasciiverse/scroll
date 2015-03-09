@@ -3,6 +3,7 @@ module Status where
 import Control.Monad
 import Control.Monad.State.Strict
 import Data.Char
+import qualified Data.Vector.Mutable as MV
 
 import Types
 import World
@@ -21,23 +22,29 @@ stringAt (x, y) s = do
 		| isSpace c = '_'
 		| otherwise = c
 
+inEndCap :: Int -> String -> M ()
+inEndCap x s = do
+	y <- worldHeight
+	stringAt (x, y-1) s
+
 -- Shows a message in the scroll end cap. Only 1 message
 -- can display at a time, and overly long messages will be truncated
 -- to fit.
 showMessage :: String -> M ()
-showMessage msg = do
-	y <- worldHeight
-	stringAt (4, y - 1) (msg ++ repeat ' ')
+showMessage msg = inEndCap 4 (msg ++ repeat ' ')
 
 -- Displays stats (currently, only player depth percent), in
--- scroll top cap, upper left.
+-- scroll end cap left side.
 showStats :: M ()
 showStats = do
 	s <- get
 	let (_, y) = playerHeadPos $ player s
-	stringAt (6, 0) (show y)
+	let totallen = MV.length (world s) + MV.length (fst $ buffer s)
+	let p = percentage (fromIntegral totallen) (fromIntegral y)
+	x <- statOffset
+	inEndCap x (showPercentage p ++ "    ")
 
--- Updates the scroll top cap, right hand side, to say
+-- Updates the scroll end cap, right hand side, to say
 -- "?:help" if the user has never flipped the scroll before,
 -- or "f:flip" if they have.
 showFlip :: M ()
@@ -54,12 +61,17 @@ hideFlip = writeFlip (replicate flipSz ' ')
 writeFlip :: String -> M ()
 writeFlip s = do
 	x <- flipOffset
-	stringAt (x, 0) s
+	inEndCap x s
 
 flipSz :: Int
 flipSz = length "f:flip"
 
 flipOffset :: M Int
 flipOffset = do
+	x <- statOffset
+	return $ x - flipSz - 2
+
+statOffset :: M Int
+statOffset = do
 	w <- worldWidth
-	return $ w - 4 - flipSz - 2
+	return $ w - 4 - 2
