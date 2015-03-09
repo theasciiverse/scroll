@@ -39,7 +39,6 @@ fork job rest = do
 	runthread _ (NextStep v Nothing) =
 		return $ NextStep v Nothing
 
-
 -- If called in the main thread, program exits.
 endThread :: M NextStep
 endThread = nextStep Nothing

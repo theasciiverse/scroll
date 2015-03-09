@@ -6,6 +6,8 @@ import UI.NCurses (Event(..), Key(..))
 import Types
 import Status
 import Time
+import World
+import Level.Border
 
 mainLoop :: Step
 mainLoop (EventCharacter '?') = flipScroll
@@ -38,16 +40,30 @@ flipScroll = do
 			clearMessage >> endThread
 
 goLeft :: M NextStep
-goLeft = continue
+goLeft = move pred id
 
 goRight :: M NextStep
-goRight = continue
+goRight = move succ id
 
 goUp :: M NextStep
-goUp = continue
+goUp = move id pred
 
 goDown :: M NextStep
-goDown = continue
+goDown = move id succ
+
+move :: (Int -> Int) -> (Int -> Int) -> M NextStep
+move fx fy = do
+	p <- gets player
+	let (x, y) = playerHeadPos p
+	let newpos = (fx x, fy y)
+	c <- readWorld newpos
+	if isBoundry c
+		then continue
+		else do
+			let p' = p { playerHeadPos = newpos }
+			modify $ \w -> w { player = p' }
+			continue
+
 
 checkQuit :: M NextStep
 checkQuit = do

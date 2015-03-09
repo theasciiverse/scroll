@@ -51,7 +51,7 @@ data Player = Player
 
 instance Default Player where
 	def = Player
-		{ playerHeadPos = (0,0)
+		{ playerHeadPos = (6,6)
 		, playerBodyPos = []
 		, playerLen = 3
 		}

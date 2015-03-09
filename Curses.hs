@@ -44,7 +44,8 @@ displayView view = loop (viewVisible view) 0 0
 						drawString cs
 
 			let (headx, heady) = playerHeadPos (viewPlayer view)
-			moveCursor (fromIntegral headx) (fromIntegral heady)
+			moveCursor (fromIntegral heady) (fromIntegral headx)
+			putGlyph headGlyph		
 		render
 
 		let again = loop yv xdelta ydelta
@@ -64,3 +65,9 @@ displayView view = loop (viewVisible view) 0 0
 			Just (EventSpecialKey KeyDownArrow) -> loop yv xdelta (ydelta-1)
 			_ -> loop yv xdelta ydelta
 		-}
+
+putGlyph :: Glyph -> Update ()
+putGlyph g = drawLineH (Just g) 1
+
+headGlyph :: Glyph
+headGlyph = Glyph '@' [AttributeStandout]
