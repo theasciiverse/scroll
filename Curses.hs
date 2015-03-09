@@ -33,17 +33,15 @@ displayView view = loop (viewVisible view) 0 0
 			let clearline = drawLineH (Just (Glyph ' ' [])) xmaxI
 			forM_ [0..ymax-2] $ \y -> do
 				let yI = fromIntegral y
+				let y' = y - yoff
 				moveCursor yI 0
 				void clearline
-				when (y < V.length yvtrimmed && y >= 0) $ do
+				when (y' < V.length yvtrimmed && y' >= 0) $ do
 					let cs = V.toList $ xtrimmer $
-						yvtrimmed ! y
+						yvtrimmed ! y'
 					unless (null cs) $ do
 						moveCursor yI xoffI
 						drawString cs
-			moveCursor (ymaxI-1) 0
-			clearline
-			drawString $ viewStatusLine view ++ " " ++ show (ydelta, xdelta, xoff, xmax)
 
 			let (headx, heady) = playerHeadPos (viewPlayer view)
 			moveCursor (fromIntegral headx) (fromIntegral heady)
