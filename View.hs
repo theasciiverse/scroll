@@ -6,16 +6,10 @@ import Control.Monad.ST
 
 import Types
 
-mkView :: S -> ST RealWorld (View, S)
-mkView s = do
-	view <- View
-		<$> visible
-		<*> pure (messages s)
-		<*> pure (statusLine (player s))
-		<*> pure (player s)
-	-- messages are in the view, so remove from status
-	let s' = s { messages = [] }
-	return (view, s')
+mkView :: S -> ST RealWorld View
+mkView s = View
+	<$> visible
+	<*> pure (player s)
   where
 	visible = do
 		v <- V.mapM V.freeze =<< V.freeze (world s)

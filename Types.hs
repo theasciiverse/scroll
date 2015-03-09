@@ -16,7 +16,6 @@ type Input = Char
 data S = S
 	{ world :: World
 	, flipSide :: World
-	, messages :: [String]
 	, player :: Player
 	}
 
@@ -33,8 +32,6 @@ type World = Vec2 Char
 -- View of the game to display.
 data View = View
 	{ viewVisible :: Vector (Vector Char)
-	, viewMessages :: [String]
-	, viewStatusLine :: String
 	, viewPlayer :: Player
 	}
 

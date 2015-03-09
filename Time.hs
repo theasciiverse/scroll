@@ -24,8 +24,7 @@ next = nextStep . Just
 
 nextStep :: Maybe Step -> M NextStep
 nextStep a = do
-	(view, s) <- lift . mkView =<< get
-	put s
+	view <- lift . mkView =<< get
 	return $ NextStep view a
 	
 checkQuit :: M NextStep

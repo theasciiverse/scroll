@@ -17,7 +17,6 @@ makeWorld :: Level -> ST RealWorld S
 makeWorld ls = execStateT go =<< S
 	<$> thaw2 frontv
 	<*> thaw2 backv
-	<*> pure []
 	<*> pure def
   where
 	(frontv, backv) = levelVectors ls
