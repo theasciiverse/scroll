@@ -29,7 +29,7 @@ levelVectors front = (frontv, backv)
 				]
 			| otherwise -> v
 	makeempty c
-		| isBorder c = c
+		| isBoundry c = c
 		| otherwise = ' '
 
 emptyLevel :: Level -> Bool

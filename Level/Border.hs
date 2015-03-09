@@ -173,6 +173,7 @@ data Area = Area
 	, areaHere :: V.Vector Char
 	, areaBelow :: V.Vector Char
 	}
+	deriving (Show)
 
 type AreaTransformer = forall s. Area -> Int -> MV.MVector s Char -> ST s ()
 
@@ -189,7 +190,7 @@ looplines v f = forM_ [0..MV.length v - 1] $ \y -> do
 		(areaHere area)
   where
 	saferead y
-		| y > 0 && y < MV.length v - 1 = MV.read v y
+		| y >= 0 && y <= MV.length v - 1 = MV.read v y
 		-- use a dummy, all blank line at top and bottom
 		| otherwise = V.map (\_ -> ' ') <$> MV.read v 0
 
