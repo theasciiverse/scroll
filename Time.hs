@@ -8,6 +8,8 @@ import Status
 import View
 
 mainLoop :: Step
+mainLoop (EventCharacter '?') = flipScroll
+mainLoop (EventCharacter 'u') = flipScroll
 mainLoop (EventCharacter 'Q') = checkQuit
 mainLoop (EventCharacter 'h') = goLeft
 mainLoop (EventCharacter 'j') = goDown
@@ -27,10 +29,50 @@ next = nextStep . Just
 
 nextStep :: Maybe Step -> M NextStep
 nextStep a = do
-	showFlip
+	showHint
 	showStats
 	view <- lift . mkView =<< get
 	return $ NextStep view a
+
+-- Fork off a long duration job as a separate thread.
+--
+-- The job is the first parameter; second is the main thread.
+-- The difference between the two is that when the job
+-- finishes, the program doesn't quit.
+--
+-- The job always runs before the main thread.
+fork :: M NextStep -> M NextStep -> M NextStep
+fork job rest = do
+	jn <- job
+	rn <- rest
+	runthread jn rn
+  where
+	runthread (NextStep _ (Just contjob)) (NextStep v (Just contr)) =
+		return $ NextStep v $ Just $ \i -> do
+			jn <- contjob i
+			rn <- contr i
+			runthread jn rn
+	runthread (NextStep _ Nothing) (NextStep v (Just contr)) =
+		return $ NextStep v (Just contr)
+	runthread _ (NextStep v Nothing) =
+		return $ NextStep v Nothing
+
+background :: M NextStep -> M NextStep
+background job = fork job continue
+
+-- If called in the main thread, program exits.
+endThread :: M NextStep
+endThread = nextStep Nothing
+
+flipScroll :: M NextStep
+flipScroll = do
+	s <- get
+	put (flipOver s)
+	background $ do
+		unless (scrollHasFlipped s) $
+			showMessage "You poke through a crack in the scroll, to its back!"
+		next $ const $
+			clearMessage >> endThread
 
 goLeft :: M NextStep
 goLeft = continue
@@ -50,7 +92,7 @@ checkQuit = do
 	next $ \i -> case i of
 		EventCharacter 'y' -> do
 			showMessage "Bye!"
-			nextStep Nothing	
+			endThread
 		_ -> do
 			clearMessage
 			continue

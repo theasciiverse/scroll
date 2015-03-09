@@ -47,32 +47,30 @@ showStats = do
 	x <- statOffset
 	inEndCap x (showPercentage p ++ "    ")
 
--- Updates the scroll end cap, right hand side, to say
--- "?:help" if the user has never flipped the scroll before,
--- or "f:flip" if they have.
-showFlip :: M ()
-showFlip = do
+-- Updates the scroll end cap, right hand side, with a hint.
+showHint :: M ()
+showHint = do
 	s <- get
-	writeFlip $ 
+	writeHint $ 
 		if scrollHasFlipped s
-			then "f:flip"
+			then "u:under"
 			else "?:help"
 
-hideFlip :: M ()
-hideFlip = writeFlip (replicate flipSz ' ')
+hideHint :: M ()
+hideHint = writeHint (replicate hintSz ' ')
 
-writeFlip :: String -> M ()
-writeFlip s = do
-	x <- flipOffset
+writeHint :: String -> M ()
+writeHint s = do
+	x <- hintOffset
 	inEndCap x s
 
-flipSz :: Int
-flipSz = length "f:flip"
+hintSz :: Int
+hintSz = length "u:under"
 
-flipOffset :: M Int
-flipOffset = do
+hintOffset :: M Int
+hintOffset = do
 	x <- statOffset
-	return $ x - flipSz - 2
+	return $ x - hintSz - 2
 
 statOffset :: M Int
 statOffset = do
