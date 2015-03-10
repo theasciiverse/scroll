@@ -4,7 +4,6 @@ import Control.Monad.State.Strict
 import qualified Data.Vector.Mutable as MV
 import Control.Applicative
 import Data.Maybe
-import Data.Char
 
 import Types
 import Level.Border
@@ -46,11 +45,7 @@ startingPosition = do
 	w <- gets world
 	l <- lift $ MV.read w 2
 	divable <- scanv [0..MV.length l - 1] checkCanDiveTo
-	usable <- scanv divable $ \p@(x,_) -> lift $ do
-		c <- MV.read l x
-		if isSpace c
-			then checkBounded w p
-			else return False
+	usable <- scanv divable $ lift . checkBounded w
 	if null usable
 		then do
 			let x = midpoint divable

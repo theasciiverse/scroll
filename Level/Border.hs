@@ -280,12 +280,12 @@ joinCap above v = forM_ [2..V.length above - 3] $ \x ->
 				else ' '
 
 -- Check that the specified posixition has border to the left and right,
--- and is not itself embedded in a border.
-checkBounded :: forall s. World -> Pos -> ST RealWorld Bool
+-- and is not itself embedded in a border, and is empty.
+checkBounded :: World -> Pos -> ST RealWorld Bool
 checkBounded w (x,y) = do
 	l <- MV.read w y
 	c <- MV.read l x
-	if isBoundry c
+	if not (isSpace c)
 		then return False
 		else do
 			let len = MV.length l - 1
@@ -293,13 +293,14 @@ checkBounded w (x,y) = do
 			if ok
 				then searchBoundry x l pred len
 				else return False
-  where
-	searchBoundry x l f len =
-		let x' = f x
-		in if x' <= len && x' >= 0
-			then do
-				c <- MV.read l x'
-				if isBoundry c
-					then return True
-					else searchBoundry x' l f len
-			else return False
+
+searchBoundry :: forall s. Int -> MV.MVector s Char -> (Int -> Int) -> Int -> ST s Bool
+searchBoundry x l f len =
+	let x' = f x
+	in if x' <= len && x' >= 0
+		then do
+			c <- MV.read l x'
+			if isBoundry c
+				then return True
+				else searchBoundry x' l f len
+		else return False

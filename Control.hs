@@ -2,6 +2,7 @@ module Control where
 
 import Control.Monad.State.Strict
 import UI.NCurses (Event(..), Key(..))
+import Data.Char
 
 import Types
 import Status
@@ -12,7 +13,7 @@ import Level.Border
 import Peruser
 
 mainLoop :: Step
-mainLoop (EventCharacter '?') = diveIn
+mainLoop (EventCharacter '?') = showHelp
 mainLoop (EventCharacter 'd') = diveIn
 mainLoop (EventCharacter 'Q') = checkQuit
 mainLoop (EventCharacter 'h') = goLeft
@@ -37,6 +38,15 @@ continue = runPeruser =<< next mainLoop
 background :: M NextStep -> M NextStep
 background job = fork job continue
 
+showHelp :: M NextStep
+showHelp = go =<< checkCanDive
+  where
+	go True = diveIn
+	go False = do
+		modify $ \s -> s { helpShown = True }
+		showMessage "Somewhere around here is a hole, to dive through to the back of the scroll. Now, where did it go?"
+		ignore
+
 diveIn :: M NextStep
 diveIn = go =<< checkCanDive
   where
@@ -50,7 +60,7 @@ diveIn = go =<< checkCanDive
 			next $ const $
 				clearMessage >> endThread
 	go False = do
-		showMessage "No holes here in the scroll to dive through."
+		showMessage "No holes here in the scroll."
 		ignore
 
 goLeft :: M NextStep
@@ -80,7 +90,7 @@ move fx fy bodychar = do
 		then escapedScroll
 		else do
 			c <- readWorld newpos
-			if isBoundry c
+			if isBoundry c || not (isSpace c || isPunctuation c)
 				then ignore
 				else do
 					modify $ \w -> w { player = p' }

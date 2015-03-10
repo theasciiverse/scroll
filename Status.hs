@@ -102,14 +102,17 @@ showStats = do
 
 -- Updates the scroll end cap, right hand side, with a hint.
 showHint :: M ()
-showHint = go =<< checkCanDive
+showHint = do
+	s <- get
+	if helpShown s
+		then do
+			ok <- checkCanDive
+			writeHint $ if ok then divehint else nohint
+		else writeHint helphint
   where
-	go True = do
-		s <- get
-		writeHint $ if helpShown s then divehint else helphint
-	go False = writeHint (replicate hlen '_')
 	divehint = "d:dive"
 	helphint = "?:help"
+	nohint = replicate hlen '_'
 	hlen = length divehint
 
 hideHint :: M ()
