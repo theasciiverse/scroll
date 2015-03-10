@@ -8,6 +8,9 @@ import Data.Vector.Mutable (MVector)
 import Data.Vector (Vector)
 import Data.Default
 import Data.Tuple
+import Data.Set (Set)
+import qualified Data.Set as S
+import Data.CaseInsensitive (CI)
 import UI.NCurses (Event)
 import System.Random (StdGen)
 
@@ -28,6 +31,7 @@ data S = S
 	, randSource :: Rand
 	, helpShown :: Bool
 	, messages :: [String]
+	, spells :: Set Spell
 	}
 
 data Peruser = Peruser
@@ -60,13 +64,7 @@ data Player = Player
 	, playerBody :: [Segment] -- ^ first segment is next to head
 	, playerLen :: Int -- ^ including head
 	, spellCaster :: Bool
-	}
-
-data Segment = Segment
-	{ segmentPos :: Pos
-	, segmentBodyChar :: Char
-	, segmentSide :: Side
-	, segmentSwallowed :: Maybe Char
+	, playerSpells :: Set Spell
 	}
 
 instance Default Player where
@@ -76,7 +74,28 @@ instance Default Player where
 		, playerBody = []
 		, playerLen = 5
 		, spellCaster = False
+		, playerSpells = S.empty
 		}
+
+data Segment = Segment
+	{ segmentPos :: Pos
+	, segmentBodyChar :: Char
+	, segmentSide :: Side
+	, segmentSwallowed :: Maybe Char
+	}
+
+data Spell = Spell
+	{ spellName :: String
+	, spellHint :: String
+	, spellLetters :: Set (CI Char)
+	, spellAction :: M ()
+	}
+
+instance Eq Spell where
+	a == b = spellName a == spellName b
+
+instance Ord Spell where
+	compare a b = spellName a `compare` spellName b
 
 -- Calculates a new state of the world based on the provided Input.
 -- Returns new View, and a continuation to handle the next step.

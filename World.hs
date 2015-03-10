@@ -14,6 +14,7 @@ import Types
 import Level
 import Level.Border
 import Player
+import Spell
 
 -- Creates a new game world from the specified level content.
 makeWorld :: Level -> Integer -> Rand -> ST RealWorld S
@@ -25,13 +26,14 @@ makeWorld ls screenheight r = do
 	let s = S
 		{ world = front
 		, flipSide = back
-		, player = def
+		, player = def { playerSpells = startingSpells }
 		, bottomBuffer = (frontbuf, backbuf)
 		, topBuffer = 0
 		, peruser = def
 		, randSource = r
 		, helpShown = False
 		, messages = []
+		, spells = allSpells
 		}
 	execStateT startingPosition s
   where
