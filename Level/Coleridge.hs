@@ -10,8 +10,8 @@ import Rand
 import System.Random
 
 -- We start the level with the scroll already partly read;
--- somewhere in the middle of mariner1. Exact point is
--- random, as is order of mariner1's stanzas.
+-- somewhere in the middle of mariner. Exact point is
+-- random, as is order of mariner's stanzas.
 --
 -- The user will probably flip to the help side,
 -- and get through the tutorial easily. Then they will
@@ -21,12 +21,12 @@ import System.Random
 -- kubla is more interesting, being line-randomized
 -- and harder, so it's nice if the user tends to end
 -- up in it when they flip back. Or, with it just
--- coming into view. So, the amount of mariner1 that's
+-- coming into view. So, the amount of mariner that's
 -- used is randomized with that in mind.
 level :: Rand -> Level
 level r = concat
 	[ final (length tutorial + extra) $ concat $ rand mariner1body
-	, concat $ rand mariner1end
+	, concat $ rand coda
 	, concatMap rand kubla
 	]
   where
@@ -227,8 +227,9 @@ mariner1body = ShuffleableSection $ map (\l -> ("" : l))
 	  , "Glimmered the white Moon-shine."
 	  ]
 	]
-mariner1end :: Section [String]
-mariner1end = FixedSection $ map (\l -> ("" : l))
+
+coda :: Section [String]
+coda = FixedSection $ map (\l -> ("" : l))
 	[ [ "'God save thee, ancient Mariner!"
 	  , "From the fiends, that plague thee thus!-"
 	  , "Why look'st thou so?'-With my cross-bow"
