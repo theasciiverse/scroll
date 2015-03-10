@@ -102,7 +102,7 @@ scrollUp cont = do
 				return cont
 			else do
 				showMessage $ "Ouch" ++ (replicate n '!') ++ " " ++
-					show n ++ " body segment" ++ 
+					show n ++ " tail segment" ++ 
 					(if n > 1 then "s" else "") ++
 					" crushed."
 				joke "You have a sad feeling for a moment, but it passes."
