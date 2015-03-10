@@ -3,6 +3,7 @@ module Status where
 import Control.Monad
 import Control.Monad.State.Strict
 import Data.Char
+import Data.Maybe
 import qualified Data.Vector.Mutable as MV
 import System.Random
 
@@ -26,22 +27,66 @@ stringAt (x, y) s = do
 
 inEndCap :: Int -> String -> M ()
 inEndCap x s = do
-	y <- worldHeight
-	stringAt (x, y-1) s
+	pos <- inEndCap' x
+	stringAt pos s
 
--- Shows a message in the scroll end cap. Only 1 message
--- can display at a time, and overly long messages will be truncated
--- to fit.
+inEndCap' :: Int -> M Pos
+inEndCap' x = do
+	y <- worldHeight
+	return (x, y-1)
+
+-- Shows a message in the scroll end cap.
 showMessage :: String -> M ()
-showMessage msg = inEndCap 4 (msg ++ repeat ' ')
+showMessage msg = modify $ \s -> s { messages = messages s ++ [msg] }
 
 showRandomMessage :: [String] -> M ()
 showRandomMessage l = do
 	n <- randM $ randomR (0,length l - 1)
 	showMessage (l !! n)
 
+-- Shows a message in the scroll end cap. Only 1 message
+-- can display at a time, and overly long messages will be truncated
+-- to fit.
+immediateMessage :: String -> M ()
+immediateMessage msg = inEndCap 4 (msg ++ repeat ' ')
+
 clearMessage :: M ()
 clearMessage = showMessage ""
+
+showMessages :: Maybe Step -> (Maybe Step -> M NextStep) -> M NextStep
+showMessages cont call = do
+	msgs <- gets messages
+	if null msgs
+		then continue
+		else do
+			modify $ \s -> s { messages = [] }
+			msgloop msgs
+  where
+	continue = call cont
+	msgloop [] = continue
+	msgloop (m:ms) = do
+		o <- hintOffset
+		let (m', rest) = cutMessage m (o - 4 - morelen)
+		let ms' = maybeToList rest ++ ms
+		immediateMessage $ m' ++ if null ms' then "" else more
+		if null ms'
+			then continue
+			else call $ Just $ const $ msgloop $ ms'
+	more = " [More]"
+	morelen = length more
+
+cutMessage :: String -> Int -> (String, Maybe String)
+cutMessage m sz = go [] sz (words m)
+  where
+	go c _ [] = (unwords (reverse c), Nothing)
+	go c n (w:ws)
+		| len < n = go (w:c) (n - len - if null c then 0 else 1) ws
+		| null c =
+			let (f, rag) = splitAt n w
+			in (f, Just (unwords (rag:ws)))
+		| otherwise = (unwords (reverse c), Just (unwords (w:ws)))
+	  where
+		len = length w
 
 -- Displays stats (currently, only player depth percent), in
 -- scroll end cap left side.

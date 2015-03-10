@@ -8,13 +8,8 @@ import Types
 
 mkView :: S -> ST RealWorld View
 mkView s = View
-	<$> visible
+	<$> (V.mapM V.freeze =<< V.freeze (world s))
 	<*> pure (player s)
-  where
-	visible = do
-		v <- V.mapM V.freeze =<< V.freeze (world s)
-		-- TODO: add display of player and actors
-		return v
 
 {- Calculates a viewport into a vector that may be larger than the screen.
  - 

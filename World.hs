@@ -30,6 +30,7 @@ makeWorld ls screenheight r = do
 		, peruser = def
 		, randSource = r
 		, helpShown = False
+		, messages = []
 		}
 	execStateT startingPosition s
   where

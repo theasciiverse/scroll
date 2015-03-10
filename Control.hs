@@ -84,7 +84,7 @@ move fx fy bodychar = do
 
 checkQuit :: M NextStep
 checkQuit = do
-	showMessage "Are you sure you want to quit? [yn]"
+	immediateMessage "Are you sure you want to quit? [yn]"
 	next $ \i -> case i of
 		EventCharacter 'y' -> do
 			showMessage "Bye!"

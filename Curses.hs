@@ -10,8 +10,6 @@ import View
 
 inCurses :: Curses a -> IO a
 inCurses a = runCurses $ do
-	-- perversely, this makes the cursor be displayed,
-	-- which is what we want, as it's over the head of the worm
 	void $ setCursorMode CursorInvisible
 	setEcho False
 	a
@@ -25,6 +23,9 @@ headGlyph = Glyph '@' [AttributeStandout]
 bodyGlyph :: Char -> Glyph
 bodyGlyph c = Glyph c [AttributeBold]
 
+cursorTo :: Pos -> Update ()
+cursorTo (x, y) = moveCursor (fromIntegral y) (fromIntegral x)
+
 drawPlayer :: Player -> Update ()
 drawPlayer p = do
 	-- draw the body from the last segment to first, since
@@ -33,15 +34,13 @@ drawPlayer p = do
 		drawSegment
 
 	-- draw head last so the cursor is over it
-	let (x, y) = playerHead p
-	moveCursor (fromIntegral y) (fromIntegral x)
+	cursorTo (playerHead p)
 	putGlyph headGlyph
-  where
-	
+
 drawSegment :: Segment -> Update ()
-drawSegment (Segment (x, y) c side)
+drawSegment (Segment pos c side)
 	| side == CurrentSide = do
-		moveCursor (fromIntegral y) (fromIntegral x)
+		cursorTo pos
 		putGlyph (bodyGlyph c)
 	| otherwise = return ()
 

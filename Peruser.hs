@@ -5,6 +5,7 @@ import System.Random (random)
 import qualified Data.Vector.Mutable as MV
 import qualified Data.Vector as V
 import Control.Applicative
+import Control.Monad.IfElse
 
 import Types
 import Status
@@ -97,20 +98,20 @@ scrollUp cont = do
 		if n == 0
 			then do
 				showMessage "Owowow! It crushed your whole tail!"
-				let delayedjoke = next $ const $ do
-					showMessage "A lone @ vs this scroll?"
-					endThread
-				fork delayedjoke (return cont)
+				joke "A lone @ vs this scroll?"
+				return cont
 			else do
 				showMessage $ "Ouch" ++ (replicate n '!') ++ " " ++
 					show n ++ " body segment" ++ 
 					(if n > 1 then "s" else "") ++
 					" crushed."
+				joke "You have a sad feeling for a moment, but it passes."
 				return cont
 	handle HeadCrush = do
 		shiftPlayerUp
 		showMessage "You die. Crushed by the scroll."
 		endThread
+	joke s = whenM (randM random) (showMessage s)
 
 -- Update both the world and the flipSide the same way for the scroll
 -- moving up 1 line.

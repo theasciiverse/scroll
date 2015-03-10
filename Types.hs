@@ -26,6 +26,7 @@ data S = S
 	, peruser :: Peruser
 	, randSource :: Rand
 	, helpShown :: Bool
+	, messages :: [String]
 	}
 
 data Peruser = Peruser

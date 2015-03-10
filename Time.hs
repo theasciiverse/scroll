@@ -10,7 +10,7 @@ next :: Step -> M NextStep
 next = nextStep . Just
 
 nextStep :: Maybe Step -> M NextStep
-nextStep a = do
+nextStep cont = showMessages cont $ \a -> do
 	showHint
 	showStats
 	view <- lift . mkView =<< get
