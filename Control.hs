@@ -6,6 +6,7 @@ import UI.NCurses (Event(..), Key(..))
 import Types
 import Status
 import Time
+import Player
 import Player.Move
 import Peruser
 
@@ -38,13 +39,18 @@ background job = fork job continue
 showHelp :: M NextStep
 showHelp = do
 	modify $ \s -> s { helpShown = True }
-	go =<< diveThrough
+	ok <- checkCanDive
+	if ok
+		then go =<< diveThrough
+		else do
+			showMessage "Somewhere around here is a hole, to dive through to the back of the scroll. Now, where did it go?"
+			ignore
   where
 	go True = do
 		showMessage "You dive through a crack in the scroll, to its back!"
 		continue
 	go False = do
-		showMessage "Somewhere around here is a hole, to dive through to the back of the scroll. Now, where did it go?"
+		showMessage "Go back!"
 		ignore
 
 diveIn :: M NextStep
