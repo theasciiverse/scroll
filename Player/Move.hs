@@ -22,6 +22,9 @@ isEdible c = isPunctuation c || isSymbol c || isLetter c
 -- was there, then any move from that point would re-swallow the letter,
 -- and so the player could never completely undo the move and get un-stuck.
 --
+-- Note that some events can crush the final tail segment. If this happens
+-- while the player has something swallowed, they can still get stuck!
+--
 -- (Also, it looks better to always have a tail segment that's not
 -- swallowed anything.)
 checkTailFull :: M Bool
