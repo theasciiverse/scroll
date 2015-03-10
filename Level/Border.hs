@@ -1,6 +1,6 @@
 {-# LANGUAGE RankNTypes #-}
 
-module Level.Border (border, isBoundry, addBorder, addCap, joinCap) where
+module Level.Border (border, isBoundry, addBorder, addCap, joinCap, checkBounded) where
 
 import qualified Data.Vector as V
 import Data.Vector ((!))
@@ -278,3 +278,28 @@ joinCap above v = forM_ [2..V.length above - 3] $ \x ->
 			else if dashy x || x < leftborder || x > rightborder
 				then cap
 				else ' '
+
+-- Check that the specified posixition has border to the left and right,
+-- and is not itself embedded in a border.
+checkBounded :: forall s. World -> Pos -> ST RealWorld Bool
+checkBounded w (x,y) = do
+	l <- MV.read w y
+	c <- MV.read l x
+	if isBoundry c
+		then return False
+		else do
+			let len = MV.length l - 1
+			ok <- searchBoundry x l succ len
+			if ok
+				then searchBoundry x l pred len
+				else return False
+  where
+	searchBoundry x l f len =
+		let x' = f x
+		in if x' <= len && x' >= 0
+			then do
+				c <- MV.read l x'
+				if isBoundry c
+					then return True
+					else searchBoundry x' l f len
+			else return False

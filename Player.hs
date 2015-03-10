@@ -3,6 +3,8 @@ module Player where
 import Control.Monad.State.Strict
 import qualified Data.Vector.Mutable as MV
 import Control.Applicative
+import Data.Maybe
+import Data.Char
 
 import Types
 import Level.Border
@@ -18,16 +20,6 @@ shrinkBody = reverse . drop 1 . reverse . playerBody
 shrinkPlayer :: Player -> Player
 shrinkPlayer p = p { playerBody = shrinkBody p }
 
--- Find a starting position for the player that is
--- not in a letter, and from which the player can dive to the help level.
---
--- The help level has a lot of whitespace in its first line, so the player
--- is put on the first line. In the unlikely event that there is no
--- suitable starting in the first line, one letter is destroyed to make
--- one.
-startingPosition :: M ()
-startingPosition = return () -- TODO
-
 -- Moves the player head and each segment up 1 space.
 -- This is called when the scroll moves.
 shiftPlayerUp :: M ()
@@ -41,34 +33,50 @@ dive p = case playerBody p of
 	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide) }
 	_ -> p
 
+-- Find a starting position for the player that is
+-- not occupied a letter, and from which the player can dive to the help
+-- level.
+--
+-- The help level has a lot of whitespace in its first line, so the player
+-- is put on the first line. In the unlikely event that there is no
+-- suitable starting in the first line, one letter is destroyed to make
+-- one.
+startingPosition :: M ()
+startingPosition = do
+	w <- gets world
+	l <- lift $ MV.read w 2
+	divable <- scanv [0..MV.length l - 1] checkCanDiveTo
+	usable <- scanv divable $ \p@(x,_) -> lift $ do
+		c <- MV.read l x
+		if isSpace c
+			then checkBounded w p
+			else return False
+	if null usable
+		then do
+			let x = midpoint divable
+			lift $ MV.write l x ' '
+			setHeadPos (x, 2)
+		else setHeadPos (midpoint usable, 2)
+  where
+	scanv range cond = do
+		ms <- forM range $ \x -> do
+			ok <- cond (x, 2)
+			return $ if ok then Just x else Nothing
+		return (catMaybes ms)
+	midpoint [x] = x
+	midpoint l = l !! pred (length l `div` 2)
+
+-- Does not adjust the body.
+setHeadPos :: Pos -> M ()
+setHeadPos p = modify $ \s -> s { player = (player s) { playerHead = p } }
+
 -- In order to be able to dive through the scroll, there needs to be a
 -- bordered area waiting on the flipSide.
---
--- To check for such an area, examine the line where the player will come
--- out, and see if the player's location on it is bounded on the left and
--- right by border material.
 checkCanDive :: M Bool
-checkCanDive = do
-	(x,y) <- playerHead <$> gets player
+checkCanDive = checkCanDiveTo =<< (playerHead <$> gets player)
+
+checkCanDiveTo :: Pos -> M Bool
+checkCanDiveTo pos = do
 	w <- gets flipSide
-	lift $ do
-		l <- MV.read w y
-		c <- MV.read l x
-		if isBoundry c
-			then return False
-			else do
-				let len = MV.length l - 1
-				ok <- searchBoundry x l succ len
-				if ok
-					then searchBoundry x l pred len
-					else return False
-  where
-	searchBoundry x l f len =
-		let x' = f x
-		in if x' <= len && x' >= 0
-			then do
-				c <- MV.read l x'
-				if isBoundry c
-					then return True
-					else searchBoundry x' l f len
-			else return False
+	lift $ checkBounded w pos
+	
