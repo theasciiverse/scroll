@@ -9,10 +9,7 @@ import World
 import Level.Border
 import Player
 import Status
-import Unicode
-
-isEdible :: Char -> Bool
-isEdible c = isPunctuation c || isSymbol c || isLetter c
+import Player.Consume
 
 -- If the last but one segment is full, the player is too full to move
 -- forward.
@@ -46,7 +43,6 @@ moveOffset (fx, fy) bodychar = do
 		let newsegment = Segment oldpos bodychar CurrentSide (playerSwallowing p)
 		let p' = p
 			{ playerHead = newpos
-			, playerSwallowing = if isEdible c then Just c else Nothing
 			, playerBody = shiftBody p newsegment
 			}
 		maxx <- worldWidth
@@ -57,8 +53,7 @@ moveOffset (fx, fy) bodychar = do
 				then return CannotMove
 				else do
 					modify $ \w -> w { player = p' }
-					when (isEdible c && not (spellCaster p)) $
-						showMessage $ "Swallowed " ++ unicodeCharDesc c
+					playerConsume c
 					return SuccessfulMove
 
 -- A full player can only back up.

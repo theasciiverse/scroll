@@ -8,10 +8,6 @@ import Data.Maybe
 import Types
 import Level.Border
 
--- Does not adjust the body.
-setHeadPos :: Pos -> M ()
-setHeadPos p = modify $ \s -> s { player = (player s) { playerHead = p } }
-
 shiftBody :: Player -> Segment -> [Segment]
 shiftBody p segment
 	| length (playerBody p) >= playerLen p = segment : shrinkBody p
@@ -20,8 +16,9 @@ shiftBody p segment
 shrinkBody :: Player -> [Segment]
 shrinkBody = reverse . drop 1 . reverse . playerBody
 
-shrinkPlayer :: Player -> Player
-shrinkPlayer p = p { playerBody = shrinkBody p }
+-- Does not adjust the body.
+setHeadPos :: Pos -> M ()
+setHeadPos p = modify $ \s -> s { player = (player s) { playerHead = p } }
 
 -- Moves the player head and each segment up 1 space.
 -- This is called when the scroll moves.
