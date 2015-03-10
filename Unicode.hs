@@ -50,6 +50,13 @@ import qualified Data.ByteString.Char8 as B
 import qualified Data.Map as M
 import Data.Char
 
+-- If table is used without being primed, there is a noticible
+-- delay the first time a character is looked up.
+primeUnicodeTable :: IO ()
+primeUnicodeTable = case unicodeCharName ' ' of
+	Nothing -> return ()
+	Just _ -> return ()
+
 unicodeCharDesc :: Char -> String
 unicodeCharDesc c
 	| l1 `elem` "AEIOU" = "an " ++ s

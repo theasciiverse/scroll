@@ -14,20 +14,8 @@ import Unicode
 isEdible :: Char -> Bool
 isEdible c = isPunctuation c || isSymbol c || isLetter c
 
--- The player's final tail segment never swallows anything. If the
--- last but one segment is full, the player is too full to move forward.
---
--- The reason for keeping the last segment empty is this ensures that 
--- the player can back up out of some letters they've swallowed. If the
--- last segment had a letter in it and the player backed back so their head
--- was there, then any move from that point would re-swallow the letter,
--- and so the player could never completely undo the move and get un-stuck.
---
--- Note that some events can crush the final tail segment. If this happens
--- while the player has something swallowed, they can still get stuck!
---
--- (Also, it looks better to always have a tail segment that's not
--- swallowed anything.)
+-- If the last but one segment is full, the player is too full to move
+-- forward.
 checkTailFull :: M Bool
 checkTailFull = do
 	p <- gets player
@@ -69,18 +57,29 @@ moveOffset (fx, fy) bodychar = do
 				then return CannotMove
 				else do
 					modify $ \w -> w { player = p' }
-					when (isEdible c || not (spellCaster p)) $
+					when (isEdible c && not (spellCaster p)) $
 						showMessage $ "Swallowed " ++ unicodeCharDesc c
 					return SuccessfulMove
 
 -- A full player can only back up.
--- Doing so deletes the segment they backtrack over.
+-- Doing so deletes the segment they backtrack over,
+-- and anything that was in that segment is moved to
+-- their mouth.
+--
+-- However, if the segment is the only segment, anything it
+-- contains is ignored. This handles a case where the last but one segment
+-- was full, and then the last segment got destroyed. In this case,
+-- the player should be able to back up over the new final segment, and then
+-- away from it, without getting stuck on that it contained.
 backTrack :: Player -> Pos -> M MoveResult
 backTrack p newpos = case playerBody p of
 	(s:rest) | segmentPos s == newpos -> do
 		let p' = p
 			{ playerHead = newpos
-			, playerSwallowing = segmentSwallowed s
+			, playerSwallowing = 
+				if null rest
+					then Nothing
+					else segmentSwallowed s
 			, playerBody = rest
 			}
 		modify $ \w -> w { player = p' }
@@ -98,7 +97,7 @@ diveThrough = go =<< checkCanDive
 			else do
 				s <- get
 				let s' = flipOver s
-				put s' { player = dive (player s'), helpShown = True }
+				put s' { player = dive (player s') }
 				return True
 
 	toofull p = any (isJust . segmentSwallowed) (playerBody p)

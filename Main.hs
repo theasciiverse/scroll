@@ -9,6 +9,7 @@ import Control
 import Curses
 import Level
 import Rand
+import Unicode
 import qualified Level.File
 import qualified Level.Coleridge
 
@@ -17,6 +18,7 @@ usage = error "usage: scroll [-rN] [filename]"
 
 main :: IO ()
 main = do
+	primeUnicodeTable
 	(rand, args) <- liftIO $ getRand =<< getArgs
 	level <- liftIO $ getLevel rand args
 	if emptyLevel level
