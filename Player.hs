@@ -8,6 +8,10 @@ import Data.Maybe
 import Types
 import Level.Border
 
+-- Does not adjust the body.
+setHeadPos :: Pos -> M ()
+setHeadPos p = modify $ \s -> s { player = (player s) { playerHead = p } }
+
 shiftBody :: Player -> Segment -> [Segment]
 shiftBody p segment
 	| length (playerBody p) >= playerLen p = segment : shrinkBody p
@@ -23,14 +27,6 @@ shrinkPlayer p = p { playerBody = shrinkBody p }
 -- This is called when the scroll moves.
 shiftPlayerUp :: M ()
 shiftPlayerUp = modify $ \s -> s { player = offsetPos (id, pred) (player s) }
-
--- One body segment is used to go through the scroll,
--- unless the most recent segment is already inside,
-dive :: Player -> Player
-dive p = case playerBody p of
-	(s:_) | segmentSide s == InSide -> p
-	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide Nothing) }
-	_ -> p
 
 -- Find a starting position for the player that is
 -- not occupied a letter, and from which the player can dive to the help
@@ -61,12 +57,12 @@ startingPosition = do
 	midpoint [x] = x
 	midpoint l = l !! pred (length l `div` 2)
 
--- Does not adjust the body.
-setHeadPos :: Pos -> M ()
-setHeadPos p = modify $ \s -> s { player = (player s) { playerHead = p } }
-
 -- In order to be able to dive through the scroll, there needs to be a
 -- bordered area waiting on the flipSide.
+--
+-- This does not check if the player is in a position (empty stomach,
+-- etc to use the spot), or check if the player will be able to dive
+-- back from the flipSide to this side.
 checkCanDive :: M Bool
 checkCanDive = checkCanDiveTo =<< (playerHead <$> gets player)
 
@@ -74,3 +70,4 @@ checkCanDiveTo :: Pos -> M Bool
 checkCanDiveTo pos = do
 	w <- gets flipSide
 	lift $ checkBounded w pos
+

@@ -46,20 +46,16 @@ showHelp = go =<< checkCanDive
 		ignore
 
 diveIn :: M NextStep
-diveIn = go =<< checkCanDive
+diveIn = go =<< diveThrough
   where
+	go False = ignore
 	go True = do
 		s <- get
-		let s' = flipOver s
-		put s' { player = dive (player s'), helpShown = True }
 		background $ do
 			unless (helpShown s) $
 				showMessage "You dive through a crack in the scroll, to its back!"
 			next $ const $
 				clearMessage >> endThread
-	go False = do
-		showMessage "No holes here in the scroll."
-		ignore
 
 goLeft :: M NextStep
 goLeft = move (pred, id) '<'

@@ -8,15 +8,10 @@ import Types
 import World
 import Level.Border
 import Player
+import Status
 
 isEdible :: Char -> Bool
 isEdible c = isPunctuation c || isSymbol c || isLetter c
-
-data MoveResult
-	= CannotMove
-	| EscapedScroll
-	| SuccessfulMove
-	| TooFullToMove
 
 -- The player's final tail segment never swallows anything. If the
 -- last but one segment is full, the player is too full to move forward.
@@ -37,6 +32,12 @@ checkTailFull = do
 		isJust (segmentSwallowed (ptail p))
   where
 	ptail = head . drop 1 . reverse . playerBody
+
+data MoveResult
+	= CannotMove
+	| EscapedScroll
+	| SuccessfulMove
+	| TooFullToMove
 
 moveOffset :: Offset -> Char -> M MoveResult
 moveOffset (fx, fy) bodychar = do
@@ -79,3 +80,32 @@ backTrack p newpos = case playerBody p of
 		modify $ \w -> w { player = p' }
 		return SuccessfulMove
 	_ -> return TooFullToMove
+
+diveThrough :: M Bool
+diveThrough = go =<< checkCanDive
+  where
+	go False = unable "No holes here in the scroll."
+	go True = do
+		p <- gets player
+		if toofull p
+			then unable "You're too full of letters to squeeze through!"
+			else do
+				s <- get
+				let s' = flipOver s
+				put s' { player = dive (player s'), helpShown = True }
+				return True
+
+	toofull p = any (isJust . segmentSwallowed) (playerBody p)
+		|| isJust (playerSwallowing p)
+
+	unable m = do
+		showMessage m
+		return False
+
+-- One body segment is used to go through the scroll,
+-- unless the most recent segment is already inside,
+dive :: Player -> Player
+dive p = case playerBody p of
+	(s:_) | segmentSide s == InSide -> p
+	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide Nothing) }
+	_ -> p
