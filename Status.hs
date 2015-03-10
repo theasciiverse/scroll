@@ -100,7 +100,8 @@ showStats = do
 		, MV.length $ world s
 		, MV.length $ fst $ bottomBuffer s
 		]
-	let p = percentage (fromIntegral totallen) (fromIntegral y)
+	let totaldown = y + topBuffer s
+	let p = percentage (fromIntegral totallen) (fromIntegral totaldown)
 	x <- statOffset
 	inEndCap x (showPercentage p ++ "    ")
 

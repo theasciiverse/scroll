@@ -123,8 +123,9 @@ scrollUp cont = do
 -- is swapped with the line above. Then the next line is taken out
 -- of the buffer, and fills in at the bottom.
 shiftScrollUp :: M ()
-shiftScrollUp = put . flipOver =<< go . flipOver =<< go =<< get
+shiftScrollUp = put . addTopBuffer . flipOver =<< go . flipOver =<< go =<< get
   where
+	addTopBuffer s = s { topBuffer = topBuffer s + 1 }
 	go s = lift $ do
 		let w = world s 
 		let b = fst (bottomBuffer s)
