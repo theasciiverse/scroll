@@ -284,15 +284,18 @@ joinCap above v = forM_ [2..V.length above - 3] $ \x ->
 checkBounded :: World -> Pos -> ST RealWorld Bool
 checkBounded w (x,y) = do
 	l <- MV.read w y
-	c <- MV.read l x
-	if not (isSpace c)
+	if x >= MV.length l
 		then return False
 		else do
-			let len = MV.length l - 1
-			ok <- searchBoundry x l succ len
-			if ok
-				then searchBoundry x l pred len
-				else return False
+			c <- MV.read l x
+			if not (isSpace c)
+				then return False
+				else do
+					let len = MV.length l - 1
+					ok <- searchBoundry x l succ len
+					if ok
+						then searchBoundry x l pred len
+						else return False
 
 searchBoundry :: forall s. Int -> MV.MVector s Char -> (Int -> Int) -> Int -> ST s Bool
 searchBoundry x l f len =
