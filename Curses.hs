@@ -4,16 +4,33 @@ import UI.NCurses
 import Control.Monad.State.Strict
 import qualified Data.Vector as V
 import Data.Vector ((!))
-import Data.Maybe
+import Control.Applicative
 
 import Types
 import View
 
-inCurses :: Curses a -> IO a
+inCurses :: (Palette -> Curses a) -> IO a
 inCurses a = runCurses $ do
 	void $ setCursorMode CursorInvisible
 	setEcho False
-	a
+	palette <- assignColors
+	w <- defaultWindow
+	a palette
+
+data Palette = Palette
+	{ swallowedColor :: ColorID
+	}
+
+assignColors :: Curses Palette
+assignColors = Palette
+	<$> newColorID ColorWhite ColorMagenta 1
+
+paint :: Palette -> (Palette -> ColorID) -> Update a -> Update a
+paint palette selectcolor a = do
+	setColor (selectcolor palette)
+	r <- a
+	setColor defaultColorID
+	return r
 
 putGlyph :: Glyph -> Update ()
 putGlyph g = drawLineH (Just g) 1
@@ -24,31 +41,35 @@ headGlyph = Glyph '@' [AttributeStandout]
 bodyGlyph :: Char -> Glyph
 bodyGlyph c = Glyph c [AttributeBold]
 
+swallowedGlyph :: Char -> Glyph
+swallowedGlyph c = Glyph c [AttributeBold, AttributeReverse]
+
 cursorTo :: Pos -> Update ()
 cursorTo (x, y) = moveCursor (fromIntegral y) (fromIntegral x)
 
-drawPlayer :: Player -> Update ()
-drawPlayer p = do
+drawPlayer :: Palette -> Player -> Update ()
+drawPlayer palette p = do
 	-- draw the body from the last segment to first, since
 	-- segments sometimes sit on top of other segments.
-	forM_ (reverse $ playerBody p)
-		drawSegment
+	forM_ (reverse $ playerBody p) $
+		drawSegment palette
 
 	-- draw head last so the cursor is over it
 	cursorTo (playerHead p)
 	putGlyph headGlyph
 
-drawSegment :: Segment -> Update ()
-drawSegment s
+drawSegment :: Palette -> Segment -> Update ()
+drawSegment palette s
 	| segmentSide s == CurrentSide = do
 		cursorTo (segmentPos s)
-		putGlyph (bodyGlyph c)
+		case segmentSwallowed s of
+			Nothing -> putGlyph $ bodyGlyph $ segmentBodyChar s
+			Just c -> paint palette swallowedColor $
+				putGlyph $ swallowedGlyph c
 	| otherwise = return ()
-  where
-	c = fromMaybe (segmentBodyChar s) (segmentSwallowed s)
 
-displayView :: View -> Curses Event
-displayView view = loop (viewVisible view) 0 0
+displayView :: View -> Palette -> Curses Event
+displayView view palette = loop (viewVisible view) 0 0
   where
 	loop yv xdelta ydelta = do
 		w <- defaultWindow
@@ -77,7 +98,7 @@ displayView view = loop (viewVisible view) 0 0
 						moveCursor yI xoffI
 						drawString cs
 
-			drawPlayer (viewPlayer view)
+			drawPlayer palette (viewPlayer view)
 		render
 
 		let again = loop yv xdelta ydelta
