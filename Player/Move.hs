@@ -9,6 +9,7 @@ import World
 import Level.Border
 import Player
 import Status
+import Unicode
 
 isEdible :: Char -> Bool
 isEdible c = isPunctuation c || isSymbol c || isLetter c
@@ -68,6 +69,8 @@ moveOffset (fx, fy) bodychar = do
 				then return CannotMove
 				else do
 					modify $ \w -> w { player = p' }
+					when (isEdible c || not (spellCaster p)) $
+						showMessage $ "Swallowed " ++ unicodeCharDesc c
 					return SuccessfulMove
 
 -- A full player can only back up.

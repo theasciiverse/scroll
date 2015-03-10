@@ -14,7 +14,6 @@ inCurses a = runCurses $ do
 	void $ setCursorMode CursorInvisible
 	setEcho False
 	palette <- assignColors
-	w <- defaultWindow
 	a palette
 
 data Palette = Palette

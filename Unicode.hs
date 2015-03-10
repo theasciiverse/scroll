@@ -49,7 +49,13 @@ module Unicode where
 import qualified Data.ByteString.Char8 as B
 import qualified Data.Map as M
 import Data.Char
-import Data.Maybe
+
+unicodeCharDesc :: Char -> String
+unicodeCharDesc c
+	| l1 `elem` "AEIOU" = "an " ++ s
+	| otherwise = "a " ++ s
+  where
+  	s@(l1:_) = maybe [c] B.unpack (unicodeCharName c)
 
 unicodeCharName :: Char -> Maybe B.ByteString
 unicodeCharName c = M.lookup (ord c) unicodeCharMap

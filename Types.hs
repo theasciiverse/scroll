@@ -59,6 +59,7 @@ data Player = Player
 	, playerSwallowing :: Maybe Char
 	, playerBody :: [Segment] -- ^ first segment is next to head
 	, playerLen :: Int -- ^ including head
+	, spellCaster :: Bool
 	}
 
 data Segment = Segment
@@ -74,6 +75,7 @@ instance Default Player where
 		, playerSwallowing = Nothing
 		, playerBody = []
 		, playerLen = 5
+		, spellCaster = False
 		}
 
 -- Calculates a new state of the world based on the provided Input.
