@@ -2,14 +2,12 @@ module Control where
 
 import Control.Monad.State.Strict
 import UI.NCurses (Event(..), Key(..))
-import Data.Char
 
 import Types
 import Status
 import Time
-import World
 import Player
-import Level.Border
+import Player.Move
 import Peruser
 
 mainLoop :: Step
@@ -64,37 +62,23 @@ diveIn = go =<< checkCanDive
 		ignore
 
 goLeft :: M NextStep
-goLeft = move pred id '<'
+goLeft = move (pred, id) '<'
 
 goRight :: M NextStep
-goRight = move succ id '>'
+goRight = move (succ, id) '>'
 
 goUp :: M NextStep
-goUp = move id pred '^'
+goUp = move (id, pred) '^'
 
 goDown :: M NextStep
-goDown = move id succ 'v'
+goDown = move (id, succ) 'v'
 
-move :: (Int -> Int) -> (Int -> Int) -> Char -> M NextStep
-move fx fy bodychar = do
-	p <- gets player
-	let oldpos@(x, y) = playerHead p
-	let newpos@(x', y') = (fx x, fy y)
-	let p' = p
-		{ playerHead = newpos
-		, playerBody = shiftBody p $ Segment oldpos bodychar CurrentSide
-		}
-	maxx <- worldWidth
-	maxy <- worldHeight
-	if x' < 0 || y' < 0 || x' >= maxx || y' >= maxy
-		then escapedScroll
-		else do
-			c <- readWorld newpos
-			if isBoundry c || not (isSpace c || isPunctuation c)
-				then ignore
-				else do
-					modify $ \w -> w { player = p' }
-					continue
+move :: Offset -> Char -> M NextStep
+move off bodychar = go =<< moveOffset off bodychar
+  where
+	go CannotMove = ignore
+	go EscapedScroll = escapedScroll
+	go SuccessfulMove = continue
 
 checkQuit :: M NextStep
 checkQuit = do

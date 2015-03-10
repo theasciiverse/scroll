@@ -74,4 +74,3 @@ checkCanDiveTo :: Pos -> M Bool
 checkCanDiveTo pos = do
 	w <- gets flipSide
 	lift $ checkBounded w pos
-	
