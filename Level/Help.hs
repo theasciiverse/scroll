@@ -11,12 +11,13 @@ import Types
  - -}
 tutorial :: Level
 tutorial = map (replace '#' ' ')
-	[ "||                                                         ||"
-	, "|       You've always been a#bookworm.                     ||"
-	, "You love to read, to explore#the magic of#words,"
-	, "to soak them up,            ##"
-	, "Slipping between letters with#ease and grace."
-	, "                             ################"
+	[ "||                                                        ||"
+	, "|        You've always been a bookworm.                    ||"
+	, "|                                                         ||"
+	, "You love to read, to explore#the magic of words,"
+	, "to soak them up,            #"
+	, "Slipping#between letters with#ease and grace."
+	, "        #####################################"
 	, "But, you fear you may be stuck here, on this#scroll."
 	, "                                            ##"
 	, "You landed here by accident, perusing volumes#in the"
