@@ -56,15 +56,22 @@ type Offset = (Int -> Int, Int -> Int)
 
 data Player = Player
 	{ playerHead :: Pos
+	, playerSwallowing :: Maybe Char
 	, playerBody :: [Segment] -- ^ first segment is next to head
 	, playerLen :: Int -- ^ including head
 	}
 
-data Segment = Segment Pos Char Side
+data Segment = Segment
+	{ segmentPos :: Pos
+	, segmentBodyChar :: Char
+	, segmentSide :: Side
+	, segmentSwallowed :: Maybe Char
+	}
 
 instance Default Player where
 	def = Player
 		{ playerHead = (6,6)
+		, playerSwallowing = Nothing
 		, playerBody = []
 		, playerLen = 5
 		}
@@ -96,7 +103,7 @@ instance Flippable Player where
 	flipOver p = p { playerBody = map flipOver (playerBody p) }
 
 instance Flippable Segment where
-	flipOver (Segment p c s) = Segment p c (flipOver s)
+	flipOver s = s { segmentSide = flipOver (segmentSide s) }
 
 class Positioned a where
 	getPos :: a -> Pos
@@ -114,7 +121,7 @@ instance Positioned Player where
 		}
 
 instance Positioned Segment where
-	getPos (Segment p _ _) = p
-	offsetPos f (Segment p c s) = Segment (offsetPos f p) c s
+	getPos = segmentPos
+	offsetPos f s = s { segmentPos = offsetPos f (segmentPos s) }
 
 data Rand = Rand StdGen | DefRand StdGen | NoRand

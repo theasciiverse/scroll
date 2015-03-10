@@ -79,6 +79,9 @@ move off bodychar = go =<< moveOffset off bodychar
 	go CannotMove = ignore
 	go EscapedScroll = escapedScroll
 	go SuccessfulMove = continue
+	go TooFullToMove = do
+		showMessage "You're stuffed too full to move!"
+		ignore
 
 checkQuit :: M NextStep
 checkQuit = do

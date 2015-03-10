@@ -4,6 +4,7 @@ import UI.NCurses
 import Control.Monad.State.Strict
 import qualified Data.Vector as V
 import Data.Vector ((!))
+import Data.Maybe
 
 import Types
 import View
@@ -38,11 +39,13 @@ drawPlayer p = do
 	putGlyph headGlyph
 
 drawSegment :: Segment -> Update ()
-drawSegment (Segment pos c side)
-	| side == CurrentSide = do
-		cursorTo pos
+drawSegment s
+	| segmentSide s == CurrentSide = do
+		cursorTo (segmentPos s)
 		putGlyph (bodyGlyph c)
 	| otherwise = return ()
+  where
+	c = fromMaybe (segmentBodyChar s) (segmentSwallowed s)
 
 displayView :: View -> Curses Event
 displayView view = loop (viewVisible view) 0 0

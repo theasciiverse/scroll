@@ -28,8 +28,8 @@ shiftPlayerUp = modify $ \s -> s { player = offsetPos (id, pred) (player s) }
 -- unless the most recent segment is already inside,
 dive :: Player -> Player
 dive p = case playerBody p of
-	(Segment _ _ InSide:_) -> p
-	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide) }
+	(s:_) | segmentSide s == InSide -> p
+	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide Nothing) }
 	_ -> p
 
 -- Find a starting position for the player that is
