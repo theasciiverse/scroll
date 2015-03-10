@@ -51,7 +51,7 @@ displayView view = loop (viewVisible view) 0 0
 		w <- defaultWindow
 		(ymaxI, xmaxI) <- screenSize
 		let ymax = fromIntegral ymaxI
-		let xmax = fromIntegral (xmaxI -1)
+		let xmax = fromIntegral xmaxI
 
 		let (ytrimmer, yoff) = viewPort ydelta ymax (V.length yv)
 		let yvtrimmed = ytrimmer yv

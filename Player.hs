@@ -31,7 +31,7 @@ dive p = case playerBody p of
 -- suitable starting in the first line, one letter is destroyed to make
 -- one.
 startingPosition :: M ()
-startingPosition = return ()
+startingPosition = return () -- TODO
 
 -- Moves the player head and each segment up 1 space.
 -- This is called when the scroll moves.
