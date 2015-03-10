@@ -51,16 +51,17 @@ tutorial = map (replace '#' ' ')
 	, "   ###########################" -- new + o + t -> t = o (optional)
 	, "Oh,#that's a powerful one indeed!"
 	, "  ###"
-	, "Then#too, the letters you swallow will tell you the"
+	, "Then#too, the letters you swallow will remind you the"
 	, "way.#In your gut, they *want* to form spells."
 	, "   ##"
 	, "You#feel them shift and recombine, and do all"
 	, "but#speak the words of power themselves."
-	, "   ################"
-	, "Oh, there's more to magic, so much more, but you're"
-	, "feeling befuddled from the archaic ink, the shifting"
-	, "scroll.           #"
-	, "              #####"
+	, "   ###############################"
+	, "And while letters scribed in this#archaic ink"
+	, "don't nourish you, a quick snack of something"
+	, "smaller may give you time to gather your wits," -- o + e -> clear
+	, "and bring a spell to mind...     #" -- ... is a hint
+	, "              ####################"
 	, "At least this old crumbling parchment has lots of" 
 	, "little holes, so it's easy to squeeze through from" -- o + s -> clear
 	, "front to back,#and back again. "
