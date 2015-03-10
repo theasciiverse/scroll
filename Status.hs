@@ -10,6 +10,7 @@ import System.Random
 import Types
 import World
 import Rand
+import Player
 import Utility.Percentage
 
 -- The string will be truncated at the edge of the scroll.
@@ -101,12 +102,15 @@ showStats = do
 
 -- Updates the scroll end cap, right hand side, with a hint.
 showHint :: M ()
-showHint = do
-	s <- get
-	writeHint $ 
-		if helpShown s
-			then "d:dive"
-			else "?:help"
+showHint = go =<< checkCanDive
+  where
+	go True = do
+		s <- get
+		writeHint $ if helpShown s then divehint else helphint
+	go False = writeHint (replicate hlen '_')
+	divehint = "d:dive"
+	helphint = "?:help"
+	hlen = length divehint
 
 hideHint :: M ()
 hideHint = writeHint (replicate hintSz ' ')

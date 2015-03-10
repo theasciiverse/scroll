@@ -12,8 +12,8 @@ import Level.Border
 import Peruser
 
 mainLoop :: Step
-mainLoop (EventCharacter '?') = flipScroll
-mainLoop (EventCharacter 'd') = flipScroll -- 'd'ive
+mainLoop (EventCharacter '?') = diveIn
+mainLoop (EventCharacter 'd') = diveIn
 mainLoop (EventCharacter 'Q') = checkQuit
 mainLoop (EventCharacter 'h') = goLeft
 mainLoop (EventCharacter 'j') = goDown
@@ -37,17 +37,21 @@ continue = runPeruser =<< next mainLoop
 background :: M NextStep -> M NextStep
 background job = fork job continue
 
-flipScroll :: M NextStep
-flipScroll = do
-	s <- get
-	let s' = flipOver s
-	put s' { player = dive (player s'), helpShown = True }
-	background $ do
-		unless (helpShown s) $
-			showMessage "You dive through a crack in the scroll, to its back!"
-		next $ const $
-			clearMessage >> endThread
+diveIn :: M NextStep
+diveIn = go =<< checkCanDive
   where
+	go True = do
+		s <- get
+		let s' = flipOver s
+		put s' { player = dive (player s'), helpShown = True }
+		background $ do
+			unless (helpShown s) $
+				showMessage "You dive through a crack in the scroll, to its back!"
+			next $ const $
+				clearMessage >> endThread
+	go False = do
+		showMessage "No holes here in the scroll to dive through."
+		ignore
 
 goLeft :: M NextStep
 goLeft = move pred id '<'
