@@ -9,6 +9,7 @@ Copyright: 2015 Joey Hess
 Build-Type: Simple
 Category: Game
 Synopsis: scroll(6), a roguelike game
+Homepage: https://joeyh.name/code/scroll/
 
 Executable scroll
   Main-Is: Main.hs
