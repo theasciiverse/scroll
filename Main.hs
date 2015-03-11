@@ -22,7 +22,7 @@ main = do
 	(rand, args) <- liftIO $ getRand =<< getArgs
 	level <- liftIO $ getLevel rand args
 	if emptyLevel level
-		then gameOver
+		then putStrLn "Game Over"
 		else inCurses $ \palette -> do
 			(ymax, _) <- screenSize
 			s <- liftIO $ stToIO $ makeWorld level ymax rand
@@ -33,7 +33,7 @@ run s step input palette = do
 	(NextStep view n, s') <- liftIO $ stToIO $ flip runStateT s $
 		step input
 	event <- displayView view palette
-	maybe (liftIO gameOver) (\a' -> run s' a' event palette) n
+	maybe (return ()) (\a' -> run s' a' event palette) n
 
 getLevel :: Rand -> [String] -> IO Level
 getLevel r [] = return $ Level.Coleridge.level r

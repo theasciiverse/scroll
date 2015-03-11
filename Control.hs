@@ -92,9 +92,6 @@ checkQuit = do
 			clearMessage
 			ignore
 
-gameOver :: IO ()
-gameOver = putStrLn "Game Over"
-
 escapedScroll :: M NextStep
 escapedScroll = do
 	showMessage "You escaped the scroll! You win!"

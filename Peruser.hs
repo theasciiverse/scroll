@@ -95,11 +95,11 @@ scrollUp cont = do
 		let p' = p { playerBody = remaining, playerLen = playerLen p - n }
 		modify $ \s -> s { player = p' }
 		shiftPlayerUp
-		if n == 0
+		if playerLen p' < 1
 			then do
 				showMessage "Owowow! It crushed your whole tail!"
-				joke "A lone @ vs this scroll?"
-				return cont
+				showMessage "A lone @ vs this scroll? What chance would you have?"
+				crushed
 			else do
 				showMessage $ "Ouch" ++ (replicate n '!') ++ " " ++
 					show n ++ " tail segment" ++ 
@@ -107,11 +107,13 @@ scrollUp cont = do
 					" crushed."
 				joke "You have a sad feeling for a moment, but it passes."
 				return cont
-	handle HeadCrush = do
+	handle HeadCrush = crushed
+	joke s = whenM (randM random) (showMessage s)
+
+	crushed = do
 		shiftPlayerUp
 		showMessage "You die. Crushed by the scroll."
 		endThread
-	joke s = whenM (randM random) (showMessage s)
 
 -- Update both the world and the flipSide the same way for the scroll
 -- moving up 1 line.

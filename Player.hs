@@ -10,6 +10,7 @@ import Level.Border
 
 shiftBody :: Player -> Segment -> [Segment]
 shiftBody p segment
+	| playerLen p == 0 = []
 	| length (playerBody p) >= playerLen p = segment : shrinkBody p
 	| otherwise = segment : playerBody p
 
