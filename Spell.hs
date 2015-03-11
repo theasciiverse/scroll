@@ -90,12 +90,23 @@ genocide = spell "Genocide Letter" "gen"
 		-- remove swallowed
 		removeIngredients' (S.singleton toremove)
 		-- remove from world
-		--TODO
+		removeworld c
 		if selfgenocide
 			then do
 				showMessage "Sadly, that includes parts of you! You die."
 				endThread
 			else cont
+
+	removeworld c = do
+		height <- worldHeight
+		width <- worldWidth
+		-- Avoid changing the caps of the scroll.
+		forM_ [2..height-3] $ \y ->
+			forM_ [0..width-1] $ \x -> do
+				v <- readWorld (x,y)
+				when (v == c) $
+					writeWorld (x,y) ' '
+					
 
 dream :: Spell
 dream = spell "Dream" "z" (++ "lulls you away into dreamland" ) $ \cont -> do
