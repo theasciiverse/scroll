@@ -31,10 +31,6 @@ startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ obliterate
 	, new
-	-- for testing; remove XXX 
-	, genocide
-	, dream
-	, whiteOut
 	]
 
 spell :: String -> String -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
