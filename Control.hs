@@ -15,15 +15,15 @@ mainLoop :: Step
 mainLoop (EventCharacter '?') = showHelp
 mainLoop (EventCharacter 'd') = diveIn
 mainLoop (EventCharacter 'Q') = checkQuit
-mainLoop (EventCharacter 'h') = goLeft
-mainLoop (EventCharacter 'j') = goDown
-mainLoop (EventCharacter 'k') = goUp
-mainLoop (EventCharacter 'l') = goRight
+mainLoop (EventCharacter 'h') = move DLeft
+mainLoop (EventCharacter 'j') = move DDown
+mainLoop (EventCharacter 'k') = move DUp
+mainLoop (EventCharacter 'l') = move DRight
 mainLoop (EventCharacter '.') = wait
-mainLoop (EventSpecialKey KeyLeftArrow) = goLeft
-mainLoop (EventSpecialKey KeyDownArrow) = goDown
-mainLoop (EventSpecialKey KeyUpArrow) = goUp
-mainLoop (EventSpecialKey KeyRightArrow) = goRight
+mainLoop (EventSpecialKey KeyLeftArrow) = move DLeft
+mainLoop (EventSpecialKey KeyDownArrow) = move DDown
+mainLoop (EventSpecialKey KeyUpArrow) = move DUp
+mainLoop (EventSpecialKey KeyRightArrow) = move DRight
 mainLoop (EventCharacter c) = invokeSwallowed c
 mainLoop _ = ignore
 
@@ -66,20 +66,8 @@ diveIn = go =<< diveThrough
 		modify $ \s -> s { helpShown = True }
 		continue
 
-goLeft :: M NextStep
-goLeft = move (pred, id) '<'
-
-goRight :: M NextStep
-goRight = move (succ, id) '>'
-
-goUp :: M NextStep
-goUp = move (id, pred) '^'
-
-goDown :: M NextStep
-goDown = move (id, succ) 'v'
-
-move :: Offset -> Char -> M NextStep
-move off bodychar = go =<< moveOffset off bodychar
+move :: Direction -> M NextStep
+move = go <=< checkedMove
   where
 	go CannotMove = ignore
 	go EscapedScroll = escapedScroll

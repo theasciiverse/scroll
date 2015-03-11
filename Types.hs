@@ -79,11 +79,29 @@ instance Default Player where
 
 data Segment = Segment
 	{ segmentPos :: Pos
-	, segmentBodyChar :: Char
+	, segmentDirection :: Direction
 	, segmentSide :: Side
 	, segmentSwallowed :: Maybe Char
 	, segmentInvoked :: Bool
 	}
+
+data Direction = DLeft | DRight | DUp | DDown | DDive
+	deriving (Eq)
+
+bodyChar :: Direction -> Char
+bodyChar DLeft = '<'
+bodyChar DRight = '>'
+bodyChar DUp = '^'
+bodyChar DDown = 'v'
+-- not visible, but this prevents accidentially genociding it
+bodyChar DDive = '|'
+
+directionOffset :: Direction -> Offset
+directionOffset DLeft = (pred, id)
+directionOffset DRight = (succ, id)
+directionOffset DUp = (id, pred)
+directionOffset DDown = (id, succ)
+directionOffset DDive = (id, id)
 
 data Spell = Spell
 	{ spellName :: String

@@ -5,6 +5,7 @@ import qualified Data.Set as S
 import qualified Data.CaseInsensitive as CI
 import Data.Char
 import Data.Maybe
+import Control.Applicative
 import UI.NCurses (Event(..))
 
 import Types
@@ -33,6 +34,7 @@ startingSpells = S.fromList
 	-- for testing; remove XXX 
 	, genocide
 	, dream
+	, whiteOut
 	]
 
 spell :: String -> String -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
@@ -57,8 +59,43 @@ new = spell "New" "new" (++ "is a way to change what magic letters do") $ \cont 
 whiteOut :: Spell
 whiteOut = spell "Whiteout" "w" (++ " will clear the way ahead") $ \cont -> do
 	removeIngredients whiteOut
-	showMessage "You cast Whiteout."
+	p <- gets player
+	modifyPlayer $ removeSwallowing (const True)
+	writeWorld (playerHead p) ' '
+	case playerBody p of
+		(s:_) | segmentDirection s /= DDive ->
+			showeffect (\n -> "You cast Whiteout forward " ++ show n ++ " spaces") 
+				=<< beam 
+					(directionOffset $ segmentDirection s)
+					(playerHead p)
+					(playerLen p)
+					(0 :: Integer)
+		_ -> showeffect (const "You cast Whiteout all around your head.")
+			=<< around (playerHead p)
 	cont
+  where
+	showeffect _ 0 = showMessage "The Whiteout has no effect on the scroll's border."
+	showeffect msg n = showMessage (msg n)
+
+	beam _ _ 0 n = return n
+	beam offset pos len n = do
+		let pos' = offsetPos offset pos
+		ok <- effect pos'
+		if ok
+			then beam offset pos' (len - 1) (n + 1)
+			else return n
+
+	around pos = length . filter id
+		<$> mapM (effect . (`offsetPos` pos)) (zip offs offs)
+	offs = [succ, pred, id]
+
+	effect pos = do
+		c <- readWorld pos
+		if isBoundry c
+			then return False
+			else do
+				writeWorld pos ' '
+				return True
 
 genocide :: Spell
 genocide = spell "Genocide Letter" "gen"
@@ -82,7 +119,7 @@ genocide = spell "Genocide Letter" "gen"
 		let removable = (== toremove)
 		removeIngredients genocide
 		p <- gets player
-		let playercharacters = '@' : map (segmentBodyChar) (playerBody p)
+		let playercharacters = '@' : map (bodyChar . segmentDirection) (playerBody p)
 		let selfgenocide = c `elem` playercharacters
 		showMessage $ "You genocided all " ++ if selfgenocide then [c] else unicodeCharDesc c ++ "'s!"
 		-- remove from mouth

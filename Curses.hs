@@ -69,7 +69,8 @@ drawSegment palette s
 	| segmentSide s == CurrentSide = do
 		cursorTo (segmentPos s)
 		case segmentSwallowed s of
-			Nothing -> putGlyph $ bodyGlyph $ segmentBodyChar s
+			Nothing -> putGlyph $ bodyGlyph $
+				bodyChar $ segmentDirection s
 			Just c -> paint palette (stomachColor s) $
 				putGlyph $ swallowedGlyph c
 	| otherwise = return ()

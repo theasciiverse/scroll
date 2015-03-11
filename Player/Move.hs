@@ -30,8 +30,8 @@ data MoveResult
 	| SuccessfulMove
 	| TooFullToMove
 
-moveOffset :: Offset -> Char -> M MoveResult
-moveOffset (fx, fy) bodychar = do
+checkedMove :: Direction -> M MoveResult
+checkedMove dir = do
 	p <- gets player
 	let oldpos@(oldx, oldy) = playerHead p
 	let newpos = (fx oldx, fy oldy)
@@ -39,10 +39,11 @@ moveOffset (fx, fy) bodychar = do
 		(s:_) | segmentPos s == newpos -> backTrack p newpos
 		_ -> go p oldpos newpos =<< checkTailFull
   where
+	(fx, fy) = directionOffset dir
 	go _ _ _ True = return TooFullToMove
 	go p oldpos newpos@(x, y) False = do
 		c <- readWorld newpos
-		let newsegment = Segment oldpos bodychar CurrentSide (playerSwallowing p) False
+		let newsegment = Segment oldpos dir CurrentSide (playerSwallowing p) False
 		let p' = p
 			{ playerHead = newpos
 			, playerBody = shiftBody p newsegment
@@ -109,5 +110,5 @@ diveThrough = go =<< checkCanDive
 dive :: Player -> Player
 dive p = case playerBody p of
 	(s:_) | segmentSide s == InSide -> p
-	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide Nothing False) }
+	([_]) -> p { playerBody = shiftBody p (Segment (0,0) DDive InSide Nothing False) }
 	_ -> p
