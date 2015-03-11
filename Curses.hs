@@ -22,7 +22,7 @@ data Palette = Palette
 
 assignColors :: Curses Palette
 assignColors = Palette
-	<$> newColorID ColorWhite ColorMagenta 1
+	<$> newColorID ColorMagenta ColorBlack 1
 
 paint :: Palette -> (Palette -> ColorID) -> Update a -> Update a
 paint palette selectcolor a = do
@@ -35,13 +35,13 @@ putGlyph :: Glyph -> Update ()
 putGlyph g = drawLineH (Just g) 1
 
 headGlyph :: Glyph
-headGlyph = Glyph '@' [AttributeStandout]
+headGlyph = bodyGlyph '@'
 
 bodyGlyph :: Char -> Glyph
-bodyGlyph c = Glyph c [AttributeBold]
+bodyGlyph c = Glyph c [AttributeStandout]
 
 swallowedGlyph :: Char -> Glyph
-swallowedGlyph c = Glyph c [AttributeBold, AttributeReverse]
+swallowedGlyph c = Glyph c [AttributeStandout]
 
 cursorTo :: Pos -> Update ()
 cursorTo (x, y) = moveCursor (fromIntegral y) (fromIntegral x)
