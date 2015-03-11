@@ -4,11 +4,11 @@ W may be a too frequent letter; Whiteout is a powerful spell.
 X is much less frequent. Or, it may need to be made less powerful,
 like len / 2 rounded up not len erased.
 
-GEN needs to also affect the rolled up scroll..
+Viewport is not updated when player gets near the edge, and the player
+sprite is drawn w/o checking bounds, so resizing or small screen width will
+lead to crashes.
 
-Need a key to list known spells. Maybe "I"? -- This needs a way to display a
-list temporarily onscreen, probably by drawing over the world and waiting
-for a key press, then restoring it.
+GEN needs to also affect the rolled up scroll..
 
 The is only 1 Z on the help level, 1 in kubla, and several in mariner2 
 (none in mariner1). Is this enough to make that spell worthwhile?

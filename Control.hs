@@ -2,6 +2,7 @@ module Control where
 
 import Control.Monad.State.Strict
 import UI.NCurses (Event(..), Key(..))
+import qualified Data.Map as M
 
 import Types
 import Status
@@ -10,22 +11,20 @@ import Player
 import Player.Move
 import Peruser
 import Spell
+import CharMap
 
 mainLoop :: Step
-mainLoop (EventCharacter '?') = showHelp
-mainLoop (EventCharacter 'd') = diveIn
-mainLoop (EventCharacter 'Q') = checkQuit
-mainLoop (EventCharacter 'h') = move DLeft
-mainLoop (EventCharacter 'j') = move DDown
-mainLoop (EventCharacter 'k') = move DUp
-mainLoop (EventCharacter 'l') = move DRight
-mainLoop (EventCharacter 'i') = inventory
-mainLoop (EventCharacter '.') = wait
+mainLoop (EventCharacter c) = case M.lookup c charMap of
+	Just (Movement d) -> move d
+	Just Inventory -> inventory
+	Just Help  -> showHelp
+	Just Quit -> checkQuit
+	Just Wait -> wait
+	Nothing -> invokeSwallowed c
 mainLoop (EventSpecialKey KeyLeftArrow) = move DLeft
 mainLoop (EventSpecialKey KeyDownArrow) = move DDown
 mainLoop (EventSpecialKey KeyUpArrow) = move DUp
 mainLoop (EventSpecialKey KeyRightArrow) = move DRight
-mainLoop (EventCharacter c) = invokeSwallowed c
 mainLoop _ = ignore
 
 -- Does not step time
