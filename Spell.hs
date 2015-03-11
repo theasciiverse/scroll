@@ -126,7 +126,7 @@ genocide = spell "Genocide Letter" "gen"
 		removeworld c
 		if selfgenocide
 			then do
-				showMessage "Sadly, that includes parts of you! You die."
+				showMessage "Sadly, that includes parts of you! You die.."
 				endThread
 			else cont
 
@@ -165,15 +165,12 @@ dream = spell "Dream" "z" (++ "lulls you away into dreamland" ) $ \cont -> do
 runDream :: M NextStep -> M NextStep -> (S -> S) -> M NextStep
 runDream sleepcont wakecont wakeupstate = go =<< sleepcont
   where
-	go :: NextStep -> M (NextStep)
-	go (NextStep v (Just step)) = return $ NextStep v $ Just $ \evt ->
-		step evt >>= go
-	go (NextStep v Nothing) = return $ 
-		-- game ended; let final screen display until user presses a key
-		NextStep v $ Just $ \_evt -> do
-			modify wakeupstate
-			showMessage $ "You wake from your dream, back where you were!"
-			wakecont
+	go (NextStep v ms) = return $ NextStep v $ Just $ maybe wake (go <=<) ms
+
+	wake _evt = do
+		modify wakeupstate
+		showMessage $ "You wake from your dream, back where you were!"
+		wakecont
 
 data ToggleInvokeResult
 	= InvokedChar
