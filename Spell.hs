@@ -31,7 +31,7 @@ spell name ingredients hint = Spell name
 	(S.fromList $ map CI.mk ingredients)
 
 obliterate :: Spell
-obliterate = spell "Vomit" "v" (++ " helps when you've swallowed too many letters?") $ do
+obliterate = spell "Vomit" "v" (++ " helps when you've swallowed too many letters") $ do
 	showMessage $ "You cast a spell to clear your stomach."
 	p <- gets player
 	let l = catMaybes $ playerSwallowing p : (map segmentSwallowed (playerBody p))

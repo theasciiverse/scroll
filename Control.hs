@@ -85,7 +85,7 @@ move off bodychar = go =<< moveOffset off bodychar
 	go EscapedScroll = escapedScroll
 	go SuccessfulMove = continue
 	go TooFullToMove = do
-		showMessage "You're stuffed too full to move!"
+		showMessage "You're stuffed too full to move."
 		ignore
 
 invokeSwallowed :: Char -> M NextStep
