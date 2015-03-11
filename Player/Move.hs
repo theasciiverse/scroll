@@ -18,9 +18,11 @@ checkTailFull = do
 	p <- gets player
 	return $ 
 		length (playerBody p) >= playerLen p &&
-		isJust (segmentSwallowed (ptail p))
+		case ptail p of
+			[] -> False
+			(s:_) -> isJust (segmentSwallowed s)
   where
-	ptail = head . drop 1 . reverse . playerBody
+	ptail = drop 1 . reverse . playerBody
 
 data MoveResult
 	= CannotMove
