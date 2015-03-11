@@ -9,6 +9,7 @@ import Time
 import Player
 import Player.Move
 import Peruser
+import Spell
 
 mainLoop :: Step
 mainLoop (EventCharacter '?') = showHelp
@@ -18,11 +19,12 @@ mainLoop (EventCharacter 'h') = goLeft
 mainLoop (EventCharacter 'j') = goDown
 mainLoop (EventCharacter 'k') = goUp
 mainLoop (EventCharacter 'l') = goRight
-mainLoop (EventCharacter '.') = continue -- waste time
+mainLoop (EventCharacter '.') = wait
 mainLoop (EventSpecialKey KeyLeftArrow) = goLeft
 mainLoop (EventSpecialKey KeyDownArrow) = goDown
 mainLoop (EventSpecialKey KeyUpArrow) = goUp
 mainLoop (EventSpecialKey KeyRightArrow) = goRight
+mainLoop (EventCharacter c) = invokeSwallowed c
 mainLoop _ = ignore
 
 -- Does not step time
@@ -35,6 +37,9 @@ continue = runPeruser =<< next mainLoop
 
 background :: M NextStep -> M NextStep
 background job = fork job continue
+
+wait :: M NextStep
+wait = continue
 
 showHelp :: M NextStep
 showHelp = do
@@ -82,6 +87,24 @@ move off bodychar = go =<< moveOffset off bodychar
 	go TooFullToMove = do
 		showMessage "You're stuffed too full to move!"
 		ignore
+
+invokeSwallowed :: Char -> M NextStep
+invokeSwallowed c = do
+	p <- gets player
+	case toggleInvoke c p of
+		(InvokedChar, p') -> do
+			change p'
+			case checkInvokedSpells p' of
+				[] -> continue
+				l -> do
+					invoke l
+					continue
+		(DeInvokedChar, p') -> do
+			change p'
+			continue
+		(NoInvoke, _) -> ignore
+  where
+	change p' = modifyPlayer (const p')
 
 checkQuit :: M NextStep
 checkQuit = do

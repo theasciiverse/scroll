@@ -8,6 +8,9 @@ import Data.Maybe
 import Types
 import Level.Border
 
+modifyPlayer :: (Player -> Player) -> M ()
+modifyPlayer f = modify $ \s -> s { player = f (player s) }
+
 shiftBody :: Player -> Segment -> [Segment]
 shiftBody p segment
 	| playerLen p == 0 = []
@@ -19,12 +22,12 @@ shrinkBody = reverse . drop 1 . reverse . playerBody
 
 -- Does not adjust the body.
 setHeadPos :: Pos -> M ()
-setHeadPos p = modify $ \s -> s { player = (player s) { playerHead = p } }
+setHeadPos pos = modifyPlayer $ \p -> p { playerHead = pos }
 
 -- Moves the player head and each segment up 1 space.
 -- This is called when the scroll moves.
 shiftPlayerUp :: M ()
-shiftPlayerUp = modify $ \s -> s { player = offsetPos (id, pred) (player s) }
+shiftPlayerUp = modifyPlayer $ offsetPos (id, pred)
 
 -- Find a starting position for the player that is
 -- not occupied a letter, and from which the player can dive to the help
@@ -68,4 +71,3 @@ checkCanDiveTo :: Pos -> M Bool
 checkCanDiveTo pos = do
 	w <- gets flipSide
 	lift $ checkBounded w pos
-

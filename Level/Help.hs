@@ -42,14 +42,14 @@ tutorial = map (replace '#' ' ')
 	, "In this situation, it's hard to#remember the spells"
 	, "you've learned before, browsing#seas of shining words."
 	, "                           #####"
-	, "One that comes to mind is «o», great when you have"
-	, "too many letters stuck in your stomach. (Greedy worm!)" -- o + o -> clear
-	, "It can get you past many problems." -- o -> clear
-	, "                           #######" -- optionally, o + . -> store o
+	, "One that comes to mind is «v», great when you have"
+	, "too many letters stuck in your stomach. (Greedy worm!)" -- v -> clear
+	, "It can get you past many problems."
+	, "                           #######"
 	, "Some spells are longer, and harder to find,"
 	, "like «new», which magics up a#new#way to cast a spell,"
-	, "out of#other letters you've consumed." -- r + new + o -> r = o
-	, "   ###########################" -- new + o + t -> t = o (optional)
+	, "    out of other letters you've consumed." -- new + v + r -> r = v
+	, "   ###########################"
 	, "Oh,#that's a powerful one indeed!"
 	, "  ###"
 	, "Then#too, the letters you swallow will remind you the"
@@ -60,11 +60,11 @@ tutorial = map (replace '#' ' ')
 	, "   ###############################"
 	, "And while letters scribed in this#archaic ink"
 	, "don't nourish you, a quick snack of something"
-	, "smaller may give you time to gather your wits," -- o + e -> clear
+	, "smaller may give you time to gather your wits,"
 	, "and bring a spell to mind...     #" -- ... is a hint
 	, "              ####################"
 	, "At least this old crumbling parchment has lots of" 
-	, "little holes, so it's easy to squeeze through from" -- o + s -> clear
+	, "little holes, so it's easy to squeeze through from"
 	, "front to back,#and back again. "
 	, "              #"
 	, "                   ~ ~ ~ ~ ~ ~"

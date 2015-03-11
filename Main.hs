@@ -4,7 +4,7 @@ import UI.NCurses (Curses, screenSize, Event(..))
 import System.Environment
 
 import Types
-import World
+import Setup
 import Control
 import Curses
 import Level

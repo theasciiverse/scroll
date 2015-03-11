@@ -82,12 +82,13 @@ data Segment = Segment
 	, segmentBodyChar :: Char
 	, segmentSide :: Side
 	, segmentSwallowed :: Maybe Char
+	, segmentInvoked :: Bool
 	}
 
 data Spell = Spell
 	{ spellName :: String
 	, spellHint :: String
-	, spellLetters :: Set (CI Char)
+	, spellIngredients :: Set (CI Char)
 	, spellAction :: M ()
 	}
 

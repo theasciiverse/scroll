@@ -42,7 +42,7 @@ moveOffset (fx, fy) bodychar = do
 	go _ _ _ True = return TooFullToMove
 	go p oldpos newpos@(x, y) False = do
 		c <- readWorld newpos
-		let newsegment = Segment oldpos bodychar CurrentSide (playerSwallowing p)
+		let newsegment = Segment oldpos bodychar CurrentSide (playerSwallowing p) False
 		let p' = p
 			{ playerHead = newpos
 			, playerBody = shiftBody p newsegment
@@ -109,5 +109,5 @@ diveThrough = go =<< checkCanDive
 dive :: Player -> Player
 dive p = case playerBody p of
 	(s:_) | segmentSide s == InSide -> p
-	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide Nothing) }
+	([_]) -> p { playerBody = shiftBody p (Segment (0,0) '?' InSide Nothing False) }
 	_ -> p

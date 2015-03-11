@@ -18,11 +18,13 @@ inCurses a = runCurses $ do
 
 data Palette = Palette
 	{ swallowedColor :: ColorID
+	, invokedColor :: ColorID
 	}
 
 assignColors :: Curses Palette
 assignColors = Palette
 	<$> newColorID ColorMagenta ColorBlack 1
+	<*> newColorID ColorGreen ColorBlack 2
 
 paint :: Palette -> (Palette -> ColorID) -> Update a -> Update a
 paint palette selectcolor a = do
@@ -42,6 +44,11 @@ bodyGlyph c = Glyph c [AttributeStandout]
 
 swallowedGlyph :: Char -> Glyph
 swallowedGlyph c = Glyph c [AttributeStandout]
+
+stomachColor :: Segment -> (Palette -> ColorID)
+stomachColor s
+	| segmentInvoked s = invokedColor
+	| otherwise = swallowedColor
 
 cursorTo :: Pos -> Update ()
 cursorTo (x, y) = moveCursor (fromIntegral y) (fromIntegral x)
@@ -63,7 +70,7 @@ drawSegment palette s
 		cursorTo (segmentPos s)
 		case segmentSwallowed s of
 			Nothing -> putGlyph $ bodyGlyph $ segmentBodyChar s
-			Just c -> paint palette swallowedColor $
+			Just c -> paint palette (stomachColor s) $
 				putGlyph $ swallowedGlyph c
 	| otherwise = return ()
 
