@@ -14,6 +14,7 @@ import World
 import Status
 import Unicode
 import Level.Border
+import DeepCopy
 
 -- All spells in the game. Note though that the spells active in the world
 -- can change at run time; it's in the state.
@@ -21,6 +22,7 @@ allSpells :: S.Set Spell
 allSpells = S.fromList
 	[ whiteOut
 	, genocide
+	, dream
 	] `S.union` startingSpells
 
 -- All spells that the player starts off knowning.
@@ -30,6 +32,7 @@ startingSpells = S.fromList
 	, new
 	-- for testing; remove XXX 
 	, genocide
+	, dream
 	]
 
 spell :: String -> String -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
@@ -66,8 +69,8 @@ genocide = spell "Genocide Letter" "gen"
 	promptletter = immediateMessage "Genocide which letter?"
 
 	handleinput cont (EventCharacter c)
-		| isBoundry c = do
-			showMessage "The spell fizzles and dies, but nice try."
+		| isBoundry c || isSpace c = do
+			showMessage "The spell fizzles and dies. Nice try."
 			cont
 		| otherwise = removeall c cont
 	handleinput cont _ = do
@@ -78,18 +81,55 @@ genocide = spell "Genocide Letter" "gen"
 		let toremove = CI.mk c
 		let removable = (== toremove)
 		removeIngredients genocide
-		showMessage $ "You genocided all " ++ if c == '@' then [c] else unicodeCharDesc c ++ "'s!"
+		p <- gets player
+		let playercharacters = '@' : map (segmentBodyChar) (playerBody p)
+		let selfgenocide = c `elem` playercharacters
+		showMessage $ "You genocided all " ++ if selfgenocide then [c] else unicodeCharDesc c ++ "'s!"
 		-- remove from mouth
 		modifyPlayer $ removeSwallowing (removable . CI.mk)
 		-- remove swallowed
 		removeIngredients' (S.singleton toremove)
 		-- remove from world
-		--TOOD
-		case c of
-			'@' -> do
-				showMessage "Sadly, that includes your head. You die."
+		--TODO
+		if selfgenocide
+			then do
+				showMessage "Sadly, that includes parts of you! You die."
 				endThread
-			_ -> cont
+			else cont
+
+dream :: Spell
+dream = spell "Dream" "z" (++ "lulls you away into dreamland" ) $ \cont -> do
+	removeIngredients dream
+	-- Deep copy is needed because S contains mutable vectors,
+	-- and the dream would otherwise alter them.
+	st <- deepCopy =<< get
+	showMessage "You drift into a lucid dream..."
+	runDream cont cont (wakeupstate st)
+  where
+	wakeupstate origst dreamst = origst
+		-- Propigate random source to avoid identical
+		-- game play; this was not a precognitive dream. ;)
+		{ randSource = randSource dreamst
+		-- Let the player learn new spells in the dream,
+		-- and use them upon awakening.
+		, spells = spells dreamst
+		-- If the player somehow didn't use help until in the
+		-- dream, propigate that state change too.
+		, helpShown = helpShown dreamst
+		}
+
+runDream :: M NextStep -> M NextStep -> (S -> S) -> M NextStep
+runDream sleepcont wakecont wakeupstate = go =<< sleepcont
+  where
+	go :: NextStep -> M (NextStep)
+	go (NextStep v (Just step)) = return $ NextStep v $ Just $ \evt ->
+		step evt >>= go
+	go (NextStep v Nothing) = return $ 
+		-- game ended; let final screen display until user presses a key
+		NextStep v $ Just $ \_evt -> do
+			modify wakeupstate
+			showMessage $ "You wake from your dream, back where you were!"
+			wakecont
 
 data ToggleInvokeResult
 	= InvokedChar
