@@ -31,6 +31,7 @@ startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ obliterate
 	, new
+	, dream
 	]
 
 spell :: String -> String -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
