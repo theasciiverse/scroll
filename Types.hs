@@ -89,7 +89,7 @@ data Spell = Spell
 	{ spellName :: String
 	, spellHint :: String
 	, spellIngredients :: Set (CI Char)
-	, spellAction :: M ()
+	, spellAction :: (M NextStep -> M NextStep)
 	}
 
 instance Eq Spell where

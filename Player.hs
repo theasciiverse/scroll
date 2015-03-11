@@ -71,3 +71,8 @@ checkCanDiveTo :: Pos -> M Bool
 checkCanDiveTo pos = do
 	w <- gets flipSide
 	lift $ checkBounded w pos
+
+removeSwallowing :: (Char -> Bool) -> Player -> Player
+removeSwallowing match p = case playerSwallowing p of
+	Just c | match c -> p { playerSwallowing = Nothing }
+	_ -> p

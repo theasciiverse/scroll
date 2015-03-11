@@ -96,9 +96,7 @@ invokeSwallowed c = do
 			change p'
 			case checkInvokedSpells p' of
 				[] -> continue
-				l -> do
-					invoke l
-					continue
+				l -> invoke l continue
 		(DeInvokedChar, p') -> do
 			change p'
 			continue
