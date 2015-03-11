@@ -95,10 +95,11 @@ scrollUp cont = do
 		let p' = p { playerBody = remaining, playerLen = playerLen p - n }
 		modify $ \s -> s { player = p' }
 		shiftPlayerUp
-		if playerLen p' < 1
+		if playerLen p' < 2
 			then do
 				showMessage "Owowow! It crushed your whole tail!"
-				showMessage "A lone @ vs this scroll? What chance would you have?"
+				when (playerLen p' < 1) $
+					showMessage "A lone @ vs this scroll? What chance would you have?"
 				crushed
 			else do
 				showMessage $ "Ouch" ++ (replicate n '!') ++ " " ++
