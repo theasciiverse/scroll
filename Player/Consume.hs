@@ -21,6 +21,7 @@ playerConsume' '!' p = do
 	writeWorld (playerHead p) ' '
 	showMessage "Yum! You grow longer.."
 	return $ p { playerLen = succ (playerLen p) }
+playerConsume' c p | isPunctuation c || isSymbol c = return p
 playerConsume' c p | isEdible c = do
 	unless (spellCaster p) $
 		showMessage $ "Swallowed " ++ unicodeCharDesc c
