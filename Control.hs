@@ -57,7 +57,9 @@ diveIn :: M NextStep
 diveIn = go =<< diveThrough
   where
 	go False = ignore
-	go True = continue
+	go True = do
+		modify $ \s -> s { helpShown = True }
+		continue
 
 goLeft :: M NextStep
 goLeft = move (pred, id) '<'
