@@ -65,7 +65,7 @@ new = spell "New" "new" (++ "is a way to change what magic letters do")
 					possibilities <- checkSpells (const True) <$> gets player
 					case possibilities of
 						[] -> do
-							showMessage "Failed to create new spell: You have no spells swallowed."
+							showMessage "Failed to create new spell: You have no spell ingredients swallowed."
 							cont
 						[s] -> do
 							addnewspell c s
@@ -103,7 +103,7 @@ new = spell "New" "new" (++ "is a way to change what magic letters do")
 		showMessage $ "You can now cast " ++ spellName newspell ++ " using " ++ invokeString [ingredient]
 
 whiteOut :: Spell
-whiteOut = spell "Whiteout" "w" (++ " will clear the way ahead") $ \cont -> do
+whiteOut = spell "Whiteout" "k" (++ " will clear the way ahead") $ \cont -> do
 	p <- gets player
 	modifyPlayer $ removeSwallowing (const True)
 	writeWorld (playerHead p) ' '
@@ -113,7 +113,7 @@ whiteOut = spell "Whiteout" "w" (++ " will clear the way ahead") $ \cont -> do
 				=<< beam 
 					(directionOffset $ segmentDirection s)
 					(playerHead p)
-					(playerLen p)
+					(beamlength p)
 					(0 :: Integer)
 		_ -> showeffect (const "You cast Whiteout all around your head.")
 			=<< around (playerHead p)
@@ -121,6 +121,9 @@ whiteOut = spell "Whiteout" "w" (++ " will clear the way ahead") $ \cont -> do
   where
 	showeffect _ 0 = showMessage "The Whiteout has no effect on the scroll's border."
 	showeffect msg n = showMessage (msg n)
+
+	beamlength :: Player -> Integer
+	beamlength p = ceiling (fromIntegral (playerLen p) / (2 :: Double))
 
 	beam _ _ 0 n = return n
 	beam offset pos len n = do

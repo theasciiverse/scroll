@@ -4,11 +4,20 @@ avoid it, and makes Vomit less a powerful spell.
 
 W can go out of bounds, when cast near the bottom of the scroll.
 
-W may be a too frequent letter; Whiteout is a powerful spell. Or, it may
-need to be made less powerful, like len / 2 rounded up not len erased.
+W may be a too frequent letter; Whiteout is a powerful spell. 
+X is much less frequent. Or, it may need to be made less powerful,
+like len / 2 rounded up not len erased.
 
 GEN needs to also affect the rolled up scroll..
 
 Need a key to list known spells. Maybe "I"? -- This needs a way to display a
 list temporarily onscreen, probably by drawing over the world and waiting
 for a key press, then restoring it.
+
+The is only 1 Z on the help level, 1 in kubla, and several in mariner2 
+(none in mariner1). Is this enough to make that spell worthwhile?
+It could instead be Dream or Sleep (D is less frequent, but still rather
+frequent..)
+	-- Maybe randomize spell letters, for single-letter spells?
+	   within a frequency range. Harder to remember, but adds
+	   replayability and avoids problems like the Z problem.
