@@ -35,6 +35,10 @@ data S = S
 	, windows :: [Window]
 	}
 
+data Window = Window Pos [String]
+
+data Rand = Rand StdGen | DefRand StdGen | NoRand
+
 data Peruser = Peruser
 	{ peruseSpeed :: Int -- ^ lower is faster
 	, peruseCountDown :: Int -- ^ next scroll at 0
@@ -92,7 +96,7 @@ data Segment = Segment
 	}
 
 data Direction = DLeft | DRight | DUp | DDown | DDive
-	deriving (Eq, Ord, Show)
+	deriving (Eq, Ord, Show, Bounded, Enum)
 
 bodyChar :: Direction -> Char
 bodyChar DLeft = '<'
@@ -132,6 +136,7 @@ data NextStep = NextStep View (Maybe Step)
 
 type Level = [String]
 
+-- Flips to the other side of the scroll.
 class Flippable a where
 	flipOver :: a -> a
 
@@ -172,7 +177,3 @@ instance Positioned Player where
 instance Positioned Segment where
 	getPos = segmentPos
 	offsetPos f s = s { segmentPos = offsetPos f (segmentPos s) }
-
-data Rand = Rand StdGen | DefRand StdGen | NoRand
-
-data Window = Window Pos [String]

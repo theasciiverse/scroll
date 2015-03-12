@@ -7,4 +7,5 @@ data SpellEnum
 	| SpellNew
 	| SpellGenocide
 	| SpellBerzerk
+	| SpellReverse
 	deriving (Show, Eq, Ord)

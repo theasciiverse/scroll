@@ -21,6 +21,7 @@ import Unicode
 import Level.Border
 import Rand
 import DeepCopy
+import Invert
 
 type SpellAction = M NextStep -> M NextStep
 
@@ -39,7 +40,7 @@ startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ spell SpellVomit "Vomit" (++ " helps when you've swallowed too many letters") vomit
 	, spell SpellNew "New" (++ "is a way to change what magic letters do") new
-	, spell SpellBerzerk "Berzerk" (++ " makes you mad and strong") berzerk
+	, spell SpellReverse "Reverse" (++ "turns back to front") reversePlayer
 	]
 
 invokeString :: String -> String
@@ -251,6 +252,28 @@ berzerk cont = do
 				{ playerBerzerk = False
 				, playerEnergized = False
 				}
+
+reversePlayer :: SpellAction
+reversePlayer cont = do
+	p <- gets player
+	if null (playerBody p)
+		then fizzle
+		else if all (\s -> segmentSide s == CurrentSide) (playerBody p)
+			then do
+				modifyPlayer $ \_ -> invert p
+				success
+			else do
+				s <- get
+				let s' = flipOver s
+				put $ s' { player = invert (player s') }
+				success
+  where
+	fizzle = do
+		showMessage "The spell seems to do nothing much."
+		cont
+	success = do
+		showMessage "All of a sudden, you're going backwards!"
+		cont
 
 data ToggleInvokeResult
 	= InvokedChar

@@ -46,6 +46,7 @@ charSet = S.fromList $ concat
 	, ingredient 'p' SpellWhiteout
 	, ingredient 'b' SpellBerzerk
 	, ingredient 'z' SpellDream
+	, ingredients "re" SpellReverse
 	, ingredients "new" SpellNew
 	, ingredients "gen" SpellGenocide
 
