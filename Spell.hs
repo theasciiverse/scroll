@@ -186,7 +186,7 @@ genocide = spell "Genocide Letter" "gen"
 					
 
 dream :: Spell
-dream = spell "Dream" "z" (++ "lulls you away into dreamland" ) $ \cont -> do
+dream = spell "Dream" "z" (++ " lulls you away into dreamland" ) $ \cont -> do
 	-- Deep copy is needed because S contains mutable vectors,
 	-- and the dream would otherwise alter them.
 	st <- deepCopy =<< get
@@ -281,3 +281,17 @@ invoke [] cont = cont
 invoke (s:rest) cont = do
 	removeIngredients s
 	spellAction s (invoke rest cont)
+
+teachRandomSpell :: Player -> M Player
+teachRandomSpell p = do
+	let known = playerSpells p
+	avail <- gets spells
+	let unknown = S.difference avail known
+	if S.null unknown
+		then go (S.union avail known)
+		else go unknown
+  where
+	go set = do
+		s <- randFrom (S.toList set)
+		showMessage $ "You remember a spell: " ++ spellHint s
+		return $ p { playerSpells = S.insert s (playerSpells p) }

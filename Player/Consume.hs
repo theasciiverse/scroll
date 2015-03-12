@@ -7,6 +7,7 @@ import Types
 import Status
 import Unicode
 import World
+import Spell
 
 isEdible :: Char -> Bool
 isEdible c = isPunctuation c || isSymbol c || isLetter c
@@ -21,6 +22,9 @@ playerConsume' '!' p = do
 	writeWorld (playerHead p) ' '
 	showMessage "Yum! You grow longer.."
 	return $ p { playerLen = succ (playerLen p) }
+playerConsume' '.' p = do
+	writeWorld (playerHead p) ' '
+	teachRandomSpell p
 playerConsume' c p | isPunctuation c || isSymbol c = return p
 playerConsume' c p | isEdible c = do
 	unless (spellCaster p) $

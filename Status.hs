@@ -5,7 +5,6 @@ import Control.Monad.State.Strict
 import Data.Char
 import Data.Maybe
 import qualified Data.Vector.Mutable as MV
-import System.Random
 
 import Types
 import World
@@ -41,9 +40,7 @@ showMessage :: String -> M ()
 showMessage msg = modify $ \s -> s { messages = messages s ++ [msg] }
 
 showRandomMessage :: [String] -> M ()
-showRandomMessage l = do
-	n <- randM $ randomR (0,length l - 1)
-	showMessage (l !! n)
+showRandomMessage = showMessage <=< randFrom
 
 -- Shows a message in the scroll end cap. Only 1 message
 -- can display at a time, and overly long messages will be truncated

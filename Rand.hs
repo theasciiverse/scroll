@@ -4,6 +4,7 @@ module Rand (
 	randM,
 	random,
 	randomR,
+	randFrom,
 ) where
 
 import System.Random
@@ -34,3 +35,8 @@ randM f = do
 	let (v, g') = f g
 	modify $ \s -> s { randSource = mk g' }
 	return v
+
+randFrom :: [a] -> M a
+randFrom l = do
+	n <- randM $ randomR (0,length l - 1)
+	return (l !! n)
