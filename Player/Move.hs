@@ -42,22 +42,23 @@ checkedMove dir = do
 	(fx, fy) = directionOffset dir
 	go _ _ _ True = return TooFullToMove
 	go p oldpos newpos@(x, y) False = do
-		c <- readWorld newpos
-		let newsegment = Segment oldpos dir CurrentSide (playerSwallowing p) False
-		let p' = p
-			{ playerHead = newpos
-			, playerBody = shiftBody p newsegment
-			}
 		maxx <- worldWidth
 		maxy <- worldHeight
 		if x < 0 || y < 0 || x >= maxx || y >= maxy
 			then return EscapedScroll
-			else if isBoundry c || not (isSpace c || isEdible c)
-				then return CannotMove
-				else do
-					modify $ \w -> w { player = p' }
-					playerConsume c
-					return SuccessfulMove
+			else do
+				c <- readWorld newpos
+				if isBoundry c || not (isSpace c || isEdible c)
+					then return CannotMove
+					else do
+						let newsegment = Segment oldpos dir CurrentSide (playerSwallowing p) False
+						let p' = p
+							{ playerHead = newpos
+							, playerBody = shiftBody p newsegment
+							}
+						modify $ \w -> w { player = p' }
+						playerConsume c
+						return SuccessfulMove
 
 -- A full player can only back up.
 -- Doing so deletes the segment they backtrack over,
