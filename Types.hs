@@ -88,7 +88,7 @@ data Segment = Segment
 	}
 
 data Direction = DLeft | DRight | DUp | DDown | DDive
-	deriving (Eq)
+	deriving (Eq, Ord, Show)
 
 bodyChar :: Direction -> Char
 bodyChar DLeft = '<'
@@ -106,12 +106,14 @@ directionOffset DDown = (id, succ)
 directionOffset DDive = (id, id)
 
 data Spell = Spell
-	{ spellName :: String
+	{ spellName :: SpellName
 	, spellHint :: String
 	, spellIngredients :: Set (CI Char)
 	, spellWord :: String -- same as ingredients, but ordered
 	, spellAction :: (M NextStep -> M NextStep)
 	}
+
+type SpellName = String
 
 instance Eq Spell where
 	a == b = (spellName a, spellIngredients a) == (spellName b, spellIngredients b)

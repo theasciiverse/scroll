@@ -1,14 +1,15 @@
 W can go out of bounds, when cast near the bottom of the scroll.
 
-W may be a too frequent letter; Whiteout is a powerful spell. 
-X is much less frequent. Or, it may need to be made less powerful,
-like len / 2 rounded up not len erased.
-
 Viewport is not updated when player gets near the edge, and the player
 sprite is drawn w/o checking bounds, so resizing or small screen width will
 lead to crashes.
 
 GEN needs to also affect the rolled up scroll..
+
+For spells with only 1 component, add a letter frequency table, and make
+the charmap be constructed by picking a letter with the desired frequency
+that is not otherwise used. This adds a different sort of randomness to the
+game.
 
 The is only 1 Z on the help level, 1 in kubla, and several in mariner2 
 (none in mariner1). Is this enough to make that spell worthwhile?
@@ -17,3 +18,11 @@ frequent..), or a 2 letter spell.
 	-- Maybe randomize spell letters, for single-letter spells?
 	   within a frequency range. Harder to remember, but adds
 	   replayability and avoids problems like the Z problem.
+
+If the player dives before pressing ?, the back of the scroll could be a
+different random level. This way there's a tutorial mode, and a mode for
+expert players who are tired of navigating the tutorial.
+
+Spell idea: Rage makes the player enraged for LEN turns. While enraged
+the player does not swallow letters, but instead pushes them out of the
+way (into whitespace).

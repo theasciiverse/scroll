@@ -2,6 +2,7 @@ module Spell where
 
 import Control.Monad.State.Strict
 import qualified Data.Set as S
+import qualified Data.Map as M
 import qualified Data.CaseInsensitive as CI
 import Data.Char
 import Data.Maybe
@@ -9,6 +10,8 @@ import Control.Applicative
 import Control.Monad.IfElse
 import UI.NCurses (Event(..))
 
+import Spell.Enum
+import CharMap
 import Types
 import Player
 import Time
@@ -25,26 +28,33 @@ type SpellAction = M NextStep -> M NextStep
 -- can change at run time; it's in the state.
 allSpells :: S.Set Spell
 allSpells = S.fromList
-	[ spell "Whiteout" "b" (++ " will clear the way ahead") whiteOut
-	, spell "Genocide Letter" "gen" (\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) genocide
-	, spell "Dream" "z" (++ " lulls you away into dreamland" ) dream
+	[ spell SpellWhiteout "Whiteout" (++ " will clear the way ahead") whiteOut
+	, spell SpellGenocide "Genocide Letter" (\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) genocide
+	, spell SpellDream "Dream" (++ " lulls you away into dreamland" ) dream
 	] `S.union` startingSpells
 
 -- All spells that the player starts off knowning.
 startingSpells :: S.Set Spell
 startingSpells = S.fromList
-	[ spell "Vomit" "v" (++ " helps when you've swallowed too many letters") vomit
-	, spell "New" "new" (++ "is a way to change what magic letters do") new
+	[ spell SpellVomit "Vomit" (++ " helps when you've swallowed too many letters") vomit
+	, spell SpellNew "New" (++ "is a way to change what magic letters do") new
 	]
 
 invokeString :: String -> String
 invokeString ingredients = "«" ++ map toUpper ingredients ++ "»"
 
-spell :: String -> String -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
-spell name ingredients hint = Spell name 
+spell :: SpellEnum -> SpellName -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
+spell spellenum name hint = Spell name 
 	(hint (invokeString ingredients))
 	(S.fromList $ map CI.mk ingredients)
 	ingredients
+  where
+	ingredients = findingredients 0 ""
+	findingredients n s = case M.lookup (IngredientFor spellenum n) charUseMap of
+		Nothing
+			| null s -> error $ "Internal error: No ingredients defined for " ++ show spellenum
+			| otherwise -> reverse s
+		Just i -> findingredients (succ n) (i:s)
 
 vomit :: SpellAction
 vomit cont = do

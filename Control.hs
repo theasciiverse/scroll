@@ -15,11 +15,13 @@ import CharMap
 
 mainLoop :: Step
 mainLoop (EventCharacter c) = case M.lookup c charMap of
-	Just (Movement d) -> move d
-	Just Inventory -> inventory
-	Just Help  -> showHelp
-	Just Quit -> checkQuit
-	Just Wait -> wait
+	Just (CharControl (Movement d)) -> move d
+	Just (CharControl Inventory) -> inventory
+	Just (CharControl Help) -> showHelp
+	Just (CharControl Quit) -> checkQuit
+	Just (CharControl Wait) -> wait
+	Just (IngredientFor _ _) -> invokeSwallowed c
+	Just (Poison _) -> ignore
 	Nothing -> invokeSwallowed c
 mainLoop (EventSpecialKey KeyLeftArrow) = move DLeft
 mainLoop (EventSpecialKey KeyDownArrow) = move DDown
@@ -67,7 +69,8 @@ diveIn = go =<< diveThrough
 		continue
 
 move :: Direction -> M NextStep
-move = go <=< checkedMove
+move DDive = diveIn
+move d = go =<< checkedMove d
   where
 	go CannotMove = ignore
 	go EscapedScroll = escapedScroll
