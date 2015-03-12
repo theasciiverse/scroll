@@ -39,6 +39,7 @@ startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ spell SpellVomit "Vomit" (++ " helps when you've swallowed too many letters") vomit
 	, spell SpellNew "New" (++ "is a way to change what magic letters do") new
+	, spell SpellBerzerk "Berzerk" (++ " makes you mad and strong") berzerk
 	]
 
 invokeString :: String -> String
@@ -240,13 +241,16 @@ berzerk cont = do
 	showMessage "You fall into a mighty rage!"
 	modifyPlayer $ \p -> p { playerBerzerk = True }
 	len <- playerLen <$> gets player
-	duration <- randM $ randomR (len *2, len * 3)
-	delayAction (min duration 100) cont $
+	duration <- randM $ randomR (len, len * 2)
+	delayAction (min 10 duration) cont $
 		-- Multiple berzerk spells can be in effect;
 		-- the first to expire expires them all.
 		whenM (playerBerzerk <$> gets player) $ do
 			showMessage "You stop seeing red.."
-			modifyPlayer $ \p -> p { playerBerzerk = False }
+			modifyPlayer $ \p -> p 
+				{ playerBerzerk = False
+				, playerEnergized = False
+				}
 
 data ToggleInvokeResult
 	= InvokedChar

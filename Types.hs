@@ -67,6 +67,7 @@ data Player = Player
 	, playerLen :: Int -- ^ including head
 	, spellCaster :: Bool
 	, playerSpells :: Set Spell
+	, playerEnergized :: Bool
 	, playerBerzerk :: Bool
 	}
 
@@ -78,6 +79,7 @@ instance Default Player where
 		, playerLen = 5
 		, spellCaster = False
 		, playerSpells = S.empty
+		, playerEnergized = False
 		, playerBerzerk = False
 		}
 

@@ -3,6 +3,7 @@ module Player.Move where
 import Control.Monad.State.Strict
 import Data.Char
 import Data.Maybe
+import Control.Applicative
 
 import Types
 import World
@@ -54,8 +55,10 @@ checkedMove dir = do
 				if isBoundry c || not (isSpace c || isEdible c)
 					then return CannotMove
 					else if playerBerzerk p && not (isSpace c)
-						then push p c oldpos newpos maxx maxy
-						else consume p c oldpos newpos
+						then berzerkpush p c oldpos newpos maxx maxy
+						else if playerEnergized p && not (isSpace c)
+								then push p c oldpos newpos maxx maxy
+								else consume p c oldpos newpos
 	
 	consume p c oldpos newpos = do
 		let newsegment = Segment oldpos dir CurrentSide (playerSwallowing p) False
@@ -66,23 +69,38 @@ checkedMove dir = do
 		modify $ \w -> w { player = p' }
 		return $ SuccessfulMove $ flip playerConsume c
 
+	berzerkpush p c oldpos newpos maxx maxy = do
+		pushed <- fst <$> tryPushChar True c newpos dir maxx maxy
+		when pushed $
+			showMessage $ "You bash at the walls. Move!"
+		consume p (if pushed then ' ' else c) oldpos newpos
+	
 	push p c oldpos newpos maxx maxy = do
-		pushed <- tryPushChar c newpos dir maxx maxy
+		pushed <- fst <$> tryPushChar False c newpos dir maxx maxy
 		when pushed $
 			showMessage $ "You shove the " ++ unicodeCharDesc c ++ "!"
 		consume p (if pushed then ' ' else c) oldpos newpos
 
-tryPushChar :: Char -> Pos -> Direction -> Int -> Int -> M Bool
-tryPushChar c pos@(x, y) dir maxx maxy
-	| x2 < 0 || y2 < 0 || x2 >= maxx || y2 >= maxy = return False
+tryPushChar :: Bool -> Char -> Pos -> Direction -> Int -> Int -> M (Bool, Char)
+tryPushChar recur c pos@(x, y) dir maxx maxy
+	| isBoundry c || x2 < 0 || y2 < 0 || x2 >= maxx || y2 >= maxy =
+		return (False, c)
 	| otherwise = do
 		nextc <- readWorld (x2, y2)
+		let swap swapc = do
+			writeWorld (x2,y2) c
+			writeWorld pos swapc
+			return (True, swapc)
+			
 		if isSpace nextc
-			then do
-				writeWorld (x2,y2) c
-				writeWorld pos nextc
-				return True
-			else return False
+			then swap nextc
+			else if recur
+				then do
+					(ok, c') <- tryPushChar True nextc (x2,y2) dir maxx maxy
+					if ok
+						then swap c'
+						else return (False, c)
+				else return (False, c)
   where
 	(fx, fy) = directionOffset dir
 	(x2, y2) = (fx x, fy y)

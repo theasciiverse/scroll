@@ -13,6 +13,7 @@ import Spell
 import Rand
 import Player
 import Poison
+import Time
 
 isEdible :: Char -> Bool
 isEdible c = isPunctuation c || isSymbol c || isLetter c
@@ -34,6 +35,16 @@ playerConsume cont = handle
 				modifyPlayer $ \_ -> p'
 			else showMessage "You try to remember a spell, but fail. (i:Inventory)"
 		cont
+	handle ',' = do
+		immediateConsume
+		duration <- randFrom [3..10 :: Int]
+		showMessage "Yum! You feel energetic!"
+		modifyPlayer $ \p -> p { playerEnergized = True }
+		delayAction duration cont $ do
+			p <- gets player
+			when (playerEnergized p && not (playerBerzerk p)) $ do
+				showMessage "The burst of energy fades away.."
+				modifyPlayer $ \pl -> pl { playerEnergized = False }
 	handle c | isPunctuation c || isSymbol c = cont
 	handle c | isEdible c = case M.lookup (CI.mk c) poisons of
 		Just poison -> do
