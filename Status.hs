@@ -66,7 +66,7 @@ showMessages cont call = do
 	msgloop [] = continue
 	msgloop (m:ms) = do
 		o <- hintOffset
-		let (m', rest) = cutMessage m (o - 4 - morelen)
+		let (m', rest) = cutMessage m (o - 5 - morelen)
 		let ms' = maybeToList rest ++ ms
 		immediateMessage $ m' ++ if null ms' then "" else more
 		if null ms'

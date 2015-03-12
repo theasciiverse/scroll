@@ -29,7 +29,7 @@ playerConsume' '.' p = do
 	if roll > 7
 		then teachRandomSpell p
 		else do
-			showMessage "Yum! You try to remember a spell, but fail."
+			showMessage "You try to remember a spell, but fail. (i:Inventory)"
 			return p
 playerConsume' c p | isPunctuation c || isSymbol c = return p
 playerConsume' c p | isEdible c = do
