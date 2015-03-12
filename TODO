@@ -1,0 +1,8 @@
+make O or some other common letter, when swallowed, make the worm
+go to sleep or get paralized. This will mean they always have to
+avoid it, and makes Vomit less a powerful spell.
+
+W can go out of bounds, when cast near the bottom of the scroll.
+
+W may be a too frequent letter; Whiteout is a powerful spell. Or, it may
+need to be made less powerful, like len / 2 rounded up not len erased.

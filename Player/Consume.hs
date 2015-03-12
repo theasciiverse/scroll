@@ -8,6 +8,7 @@ import Status
 import Unicode
 import World
 import Spell
+import Rand
 
 isEdible :: Char -> Bool
 isEdible c = isPunctuation c || isSymbol c || isLetter c
@@ -24,7 +25,12 @@ playerConsume' '!' p = do
 	return $ p { playerLen = succ (playerLen p) }
 playerConsume' '.' p = do
 	writeWorld (playerHead p) ' '
-	teachRandomSpell p
+	roll <- randFrom [1..10 :: Int]
+	if roll > 7
+		then teachRandomSpell p
+		else do
+			showMessage "Yum! You try to think of a new spell, but fail."
+			return p
 playerConsume' c p | isPunctuation c || isSymbol c = return p
 playerConsume' c p | isEdible c = do
 	unless (spellCaster p) $
