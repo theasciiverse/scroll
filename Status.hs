@@ -11,7 +11,6 @@ import World
 import Rand
 import Player
 import Utility.Percentage
-import DeepCopy
 
 -- The string will be truncated at the edge of the scroll.
 stringAt :: Pos -> String -> M ()
@@ -141,16 +140,13 @@ statOffset = do
 	w <- worldWidth
 	return $ w - 4 - 2
 
--- Returns action to restore the world.
-showWindow :: [String] -> M (M ())
-showWindow l = do
-	w <- gets world
-	orig <- deepCopy w
-	forM_ [0..length l' - 1] $ \n -> do
-		stringAt (3,n+3) (l' !! n)
-	return $ modify $ \s -> s { world = orig }
+showWindow :: Pos -> [String] -> M ()
+showWindow p l = modify $ \s -> s { windows = w : (windows s) }
   where
-	l' = map sideborder (borderline : l ++ [borderline])
-	borderline = replicate sz '#'
-	sideborder s = "#" ++ s ++ replicate (sz - length s) ' ' ++ "#"
-	sz = maximum (map length l)
+	w = Window p (map sideborder (borderline : l ++ [borderline]))
+	borderline = replicate width '#'
+	sideborder s = "#" ++ s ++ replicate (width - length s) ' ' ++ "#"
+	width = maximum (map length l)
+
+clearWindows :: M ()
+clearWindows = modify $ \s -> s { windows = [] }

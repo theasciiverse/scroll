@@ -23,6 +23,7 @@ instance DeepCopy S where
 		<*> pure (helpShown s)
 		<*> pure (messages s)
 		<*> pure (spells s)
+		<*> pure (windows s)
 
 instance DeepCopy (World, World) where
 	deepCopy (w1, w2) = (,)

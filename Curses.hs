@@ -1,6 +1,6 @@
 module Curses where
 
-import UI.NCurses
+import UI.NCurses hiding (Window)
 import Control.Monad.State.Strict
 import qualified Data.Vector as V
 import Data.Vector ((!))
@@ -75,6 +75,14 @@ drawSegment palette s
 				putGlyph $ swallowedGlyph c
 	| otherwise = return ()
 
+drawWindow :: Window -> Update ()
+drawWindow (Window (x,y) l) = do
+	let xI = fromIntegral x
+	let yI = fromIntegral y
+	forM_ [0..length l - 1] $ \n -> do
+		moveCursor (yI+fromIntegral n) xI
+		drawString (l !! n)
+
 displayView :: View -> Palette -> Curses Event
 displayView view palette = loop (viewVisible view) 0 0
   where
@@ -106,6 +114,7 @@ displayView view palette = loop (viewVisible view) 0 0
 						drawString cs
 
 			drawPlayer palette (viewPlayer view)
+			mapM_ drawWindow (viewWindows view)
 		render
 
 		let again = loop yv xdelta ydelta

@@ -31,6 +31,7 @@ makeWorld ls screenheight r = do
 		, helpShown = False
 		, messages = []
 		, spells = allSpells
+		, windows = []
 		}
 	execStateT startingPosition s
   where

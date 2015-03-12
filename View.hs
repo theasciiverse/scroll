@@ -10,6 +10,7 @@ mkView :: S -> ST RealWorld View
 mkView s = View
 	<$> (V.mapM V.freeze =<< V.freeze (world s))
 	<*> pure (player s)
+	<*> pure (windows s)
 
 {- Calculates a viewport into a vector that may be larger than the screen.
  - 

@@ -95,8 +95,8 @@ invokeSwallowed c = do
 
 inventory :: M NextStep
 inventory = do
-	restore <- showWindow =<< spellInventory
-	next $ \_ -> restore >> ignore
+	showWindow (3, 0) =<< spellInventory
+	next $ \_ -> clearWindows >> ignore
 
 checkQuit :: M NextStep
 checkQuit = prompt "Are you sure you want to quit? [yn]" $ \i -> case i of

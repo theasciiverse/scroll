@@ -32,6 +32,7 @@ data S = S
 	, helpShown :: Bool
 	, messages :: [String]
 	, spells :: Set Spell
+	, windows :: [Window]
 	}
 
 data Peruser = Peruser
@@ -52,6 +53,7 @@ type World = Vec2 Char
 data View = View
 	{ viewVisible :: Vector (Vector Char)
 	, viewPlayer :: Player
+	, viewWindows :: [Window]
 	}
 
 type Pos = (Int, Int) -- x, y (from upper left corner)
@@ -166,3 +168,5 @@ instance Positioned Segment where
 	offsetPos f s = s { segmentPos = offsetPos f (segmentPos s) }
 
 data Rand = Rand StdGen | DefRand StdGen | NoRand
+
+data Window = Window Pos [String]
