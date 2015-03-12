@@ -1,7 +1,6 @@
 module Peruser where
 
 import Control.Monad.State.Strict
-import System.Random (random)
 import qualified Data.Vector.Mutable as MV
 import qualified Data.Vector as V
 import Control.Applicative

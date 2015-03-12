@@ -7,8 +7,6 @@ import Level.Shuffle
 import Level.Help
 import Rand
 
-import System.Random
-
 -- We start the level with the scroll already partly read;
 -- somewhere in the middle of mariner. Exact point is
 -- random, as is order of mariner's stanzas.

@@ -6,6 +6,7 @@ import qualified Data.CaseInsensitive as CI
 import Data.Char
 import Data.Maybe
 import Control.Applicative
+import Control.Monad.IfElse
 import UI.NCurses (Event(..))
 
 import Types
@@ -15,6 +16,7 @@ import World
 import Status
 import Unicode
 import Level.Border
+import Rand
 import DeepCopy
 
 -- All spells in the game. Note though that the spells active in the world
@@ -149,8 +151,14 @@ dream = spell "Dream" "z" (++ "lulls you away into dreamland" ) $ \cont -> do
 	-- and the dream would otherwise alter them.
 	st <- deepCopy =<< get
 	showMessage "You drift into a lucid dream..."
+	whenM (randM random) $
+		modify $ \s -> s { peruser = nightmarespeed (peruser s) }
 	runDream cont cont (wakeupstate st)
   where
+  	-- In a nightmare, the scroll will seem to scroll faster.
+	nightmarespeed p@(Peruser { peruseSpeed = s } )
+		| s > 2 = p { peruseSpeed = s - 1 }
+		| otherwise = p
 	wakeupstate origst dreamst = origst
 		-- Propigate random source to avoid identical
 		-- game play; this was not a precognitive dream. ;)

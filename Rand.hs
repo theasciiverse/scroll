@@ -1,4 +1,10 @@
-module Rand where
+module Rand (
+	getRand,
+	withStdGen,
+	randM,
+	random,
+	randomR,
+) where
 
 import System.Random
 import Control.Applicative
