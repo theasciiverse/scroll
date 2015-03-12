@@ -34,6 +34,7 @@ startingSpells = S.fromList
 	[ obliterate
 	, new
 	, dream
+	, genocide
 	]
 
 spell :: String -> String -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
@@ -98,20 +99,16 @@ whiteOut = spell "Whiteout" "w" (++ " will clear the way ahead") $ \cont -> do
 
 genocide :: Spell
 genocide = spell "Genocide Letter" "gen"
-	(\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) $ \cont -> do
-		promptletter
-		next $ handleinput cont
+	(\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" )
+	promptletter
   where
-	promptletter = immediateMessage "Genocide which letter?"
-
-	handleinput cont (EventCharacter c)
-		| isBoundry c || isSpace c = do
-			showMessage "The spell fizzles and dies. Nice try."
-			cont
-		| otherwise = removeall c cont
-	handleinput cont _ = do
-		promptletter
-		next $ handleinput cont
+	promptletter cont = prompt "Genocide which letter?" $ \i -> case i of
+		(EventCharacter c)
+			| isBoundry c || isSpace c -> do
+				showMessage "The spell fizzles and dies. Nice try."
+				cont
+			| otherwise -> removeall c cont
+		_ -> promptletter cont
 
 	removeall c cont = do
 		let toremove = CI.mk c
