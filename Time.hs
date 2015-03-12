@@ -28,8 +28,8 @@ prompt p a = do
 
 -- Fork off a long duration job as a separate thread.
 --
--- The job is the first parameter; second is the main thread.
--- The difference between the two is that when the job
+-- The background job is the first parameter; second is the main
+-- thread. The difference between the two is that when the job
 -- finishes, the program doesn't quit.
 --
 -- The job always runs before the main thread.

@@ -14,6 +14,9 @@ import Rand
 import World
 import Level.Border
 
+changePeruser :: (Peruser -> Peruser) -> M ()
+changePeruser f = modify $ \s -> s { peruser = f (peruser s) }
+
 runPeruser :: NextStep -> M NextStep
 runPeruser cont = do
 	playery <- snd . playerHead <$> gets player
