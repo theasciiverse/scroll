@@ -72,7 +72,8 @@ move = go <=< checkedMove
   where
 	go CannotMove = ignore
 	go EscapedScroll = escapedScroll
-	go SuccessfulMove = continue
+	go (SuccessfulMove a) = a continue
+	go SuccessfulBacktrack = continue
 	go TooFullToMove = do
 		showMessage "You're stuffed too full to move."
 		ignore

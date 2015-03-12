@@ -27,7 +27,8 @@ checkTailFull = do
 data MoveResult
 	= CannotMove
 	| EscapedScroll
-	| SuccessfulMove
+	| SuccessfulMove (M NextStep -> M NextStep)
+	| SuccessfulBacktrack
 	| TooFullToMove
 
 checkedMove :: Direction -> M MoveResult
@@ -57,8 +58,7 @@ checkedMove dir = do
 							, playerBody = shiftBody p newsegment
 							}
 						modify $ \w -> w { player = p' }
-						playerConsume c
-						return SuccessfulMove
+						return $ SuccessfulMove $ flip playerConsume c
 
 -- A full player can only back up.
 -- Doing so deletes the segment they backtrack over,
@@ -82,7 +82,7 @@ backTrack p newpos = case playerBody p of
 			, playerBody = rest
 			}
 		modify $ \w -> w { player = p' }
-		return SuccessfulMove
+		return SuccessfulBacktrack
 	_ -> return TooFullToMove
 
 diveThrough :: M Bool
