@@ -1,0 +1,6 @@
+There is a bug with tail pinching and crushing.
+
+Sometimes, tail pinch happens when tail is not at top of scroll, but 1 or
+possibly 2 lines down.
+
+Crush can also happen in this situation.
