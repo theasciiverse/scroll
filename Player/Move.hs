@@ -10,6 +10,7 @@ import Level.Border
 import Player
 import Status
 import Player.Consume
+import Unicode
 
 -- If the last but one segment is full, the player is too full to move
 -- forward.
@@ -41,6 +42,7 @@ checkedMove dir = do
 		_ -> go p oldpos newpos =<< checkTailFull
   where
 	(fx, fy) = directionOffset dir
+
 	go _ _ _ True = return TooFullToMove
 	go p oldpos newpos@(x, y) False = do
 		maxx <- worldWidth
@@ -51,14 +53,39 @@ checkedMove dir = do
 				c <- readWorld newpos
 				if isBoundry c || not (isSpace c || isEdible c)
 					then return CannotMove
-					else do
-						let newsegment = Segment oldpos dir CurrentSide (playerSwallowing p) False
-						let p' = p
-							{ playerHead = newpos
-							, playerBody = shiftBody p newsegment
-							}
-						modify $ \w -> w { player = p' }
-						return $ SuccessfulMove $ flip playerConsume c
+					else if playerBerzerk p && not (isSpace c)
+						then push p c oldpos newpos maxx maxy
+						else consume p c oldpos newpos
+	
+	consume p c oldpos newpos = do
+		let newsegment = Segment oldpos dir CurrentSide (playerSwallowing p) False
+		let p' = p
+			{ playerHead = newpos
+			, playerBody = shiftBody p newsegment
+			}
+		modify $ \w -> w { player = p' }
+		return $ SuccessfulMove $ flip playerConsume c
+
+	push p c oldpos newpos maxx maxy = do
+		pushed <- tryPushChar c newpos dir maxx maxy
+		when pushed $
+			showMessage $ "You shove the " ++ unicodeCharDesc c ++ "!"
+		consume p (if pushed then ' ' else c) oldpos newpos
+
+tryPushChar :: Char -> Pos -> Direction -> Int -> Int -> M Bool
+tryPushChar c pos@(x, y) dir maxx maxy
+	| x2 < 0 || y2 < 0 || x2 >= maxx || y2 >= maxy = return False
+	| otherwise = do
+		nextc <- readWorld (x2, y2)
+		if isSpace nextc
+			then do
+				writeWorld (x2,y2) c
+				writeWorld pos nextc
+				return True
+			else return False
+  where
+	(fx, fy) = directionOffset dir
+	(x2, y2) = (fx x, fy y)
 
 -- A full player can only back up.
 -- Doing so deletes the segment they backtrack over,

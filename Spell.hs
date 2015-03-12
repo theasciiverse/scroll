@@ -31,6 +31,7 @@ allSpells = S.fromList
 	[ spell SpellWhiteout "Whiteout" (++ " will clear the way ahead") whiteOut
 	, spell SpellGenocide "Genocide Letter" (\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) genocide
 	, spell SpellDream "Dream" (++ " lulls you away into dreamland" ) dream
+	, spell SpellBerzerk "Berzerk" (++ " makes you mad and strong") berzerk
 	] `S.union` startingSpells
 
 -- All spells that the player starts off knowning.
@@ -233,6 +234,19 @@ runDream sleepcont wakecont wakeupstate = go =<< sleepcont
 		modify wakeupstate
 		showMessage $ "You wake from your dream, back where you were!"
 		wakecont
+
+berzerk :: SpellAction
+berzerk cont = do
+	showMessage "You fall into a mighty rage!"
+	modifyPlayer $ \p -> p { playerBerzerk = True }
+	len <- playerLen <$> gets player
+	duration <- randM $ randomR (len *2, len * 3)
+	delayAction (min duration 100) cont $
+		-- Multiple berzerk spells can be in effect;
+		-- the first to expire expires them all.
+		whenM (playerBerzerk <$> gets player) $ do
+			showMessage "You stop seeing red.."
+			modifyPlayer $ \p -> p { playerBerzerk = False }
 
 data ToggleInvokeResult
 	= InvokedChar

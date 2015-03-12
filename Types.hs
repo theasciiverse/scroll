@@ -67,6 +67,7 @@ data Player = Player
 	, playerLen :: Int -- ^ including head
 	, spellCaster :: Bool
 	, playerSpells :: Set Spell
+	, playerBerzerk :: Bool
 	}
 
 instance Default Player where
@@ -77,6 +78,7 @@ instance Default Player where
 		, playerLen = 5
 		, spellCaster = False
 		, playerSpells = S.empty
+		, playerBerzerk = False
 		}
 
 data Segment = Segment

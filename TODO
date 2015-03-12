@@ -23,6 +23,6 @@ If the player dives before pressing ?, the back of the scroll could be a
 different random level. This way there's a tutorial mode, and a mode for
 expert players who are tired of navigating the tutorial.
 
-Spell idea: Rage makes the player enraged for LEN turns. While enraged
-the player does not swallow letters, but instead pushes them out of the
-way (into whitespace).
+Current berzerk is weak, but easy to cast. Maybe rename it to "strong",
+and make the berzerk version push multiple letters at once, but be harder
+to cast and/or not last as long.

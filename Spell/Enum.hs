@@ -6,4 +6,5 @@ data SpellEnum
 	| SpellDream
 	| SpellNew
 	| SpellGenocide
+	| SpellBerzerk
 	deriving (Show, Eq, Ord)
