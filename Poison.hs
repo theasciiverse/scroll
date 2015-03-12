@@ -35,13 +35,9 @@ mold cont = do
 		, peruseCountDown = peruseCountDown p - 1
 		}
 	duration <- randM $ randomR (10,15)
-	fork (slowdown delta duration) cont
-  where
-	slowdown :: Int -> Int -> M NextStep
-	slowdown delta 0 = do
+	delayAction duration cont $ do
 		-- Note use of delta to restore, not origspeed.
 		-- Other things may also be changing the peruser speed.
 		changePeruser $ \p -> p { peruseSpeed = peruseSpeed p + delta }
 		showMessage "You feel less lethargic now."
-		endThread
-	slowdown delta n = next $ \_ -> slowdown delta (n-1)
+		

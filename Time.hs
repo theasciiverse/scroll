@@ -52,3 +52,12 @@ fork job rest = do
 -- If called in the main thread, program exits.
 endThread :: M NextStep
 endThread = nextStep Nothing
+
+-- Starts a thread that waits the specified number of ticks,
+-- and then runs the action.
+delayAction :: Int -> M NextStep -> M () -> M NextStep
+delayAction n cont a = fork (delayAction' n a) cont
+
+delayAction' :: Int -> M () -> M NextStep
+delayAction' 0 a = a >> endThread
+delayAction' n a = next $ \_ -> delayAction' (pred n) a
