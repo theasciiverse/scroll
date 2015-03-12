@@ -33,8 +33,6 @@ startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ obliterate
 	, new
-	, dream
-	, genocide
 	]
 
 invokeString :: String -> String

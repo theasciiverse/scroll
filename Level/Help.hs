@@ -30,7 +30,7 @@ tutorial = map (replace '#' ' ')
 	, "This tattered scroll, which#rolls up crushingly tight"
 	, "upon itself above.         #"
 	, "                   #########"
-	, "How archaic! What a#cruel fate awaits if you don't"
+	, "How archaic; what a#cruel fate awaits if you don't"
 	, "keep on the move...#"
 	, "       #############"
 	, "Perhaps#the bottom of the scroll will be more hospitable"
@@ -45,11 +45,11 @@ tutorial = map (replace '#' ' ')
 	, "One that comes to mind is «v», great when you have"
 	, "too many letters stuck in your stomach. (Greedy worm!)" -- v -> clear
 	, "It can get you past many problems."
-	, "                           #######"
-	, "Some spells are longer, and harder to find,"
-	, "like «new», which magics up a#new#way to cast a spell,"
-	, "    out of other letters you've consumed." -- new + v + r -> r = v
-	, "   ###########################"
+	, "                           ######"
+	, "    Some spells are longer, and quite hard to find,"
+	, "like «new», which magics up a new way to cast a spell,"
+	, "     out of other letters you've consumed." -- new + k + v -> q = v
+	, "   ##############################"
 	, "Oh,#that's a powerful one indeed!"
 	, "  ###"
 	, "Then#too, the letters you swallow will remind you the"
@@ -57,16 +57,16 @@ tutorial = map (replace '#' ' ')
 	, "   ##"
 	, "You#feel them shift and recombine, and do all"
 	, "but#speak the words of power themselves."
-	, "   ###############################"
-	, "And while letters scribed in this#archaic ink"
-	, "don't nourish you, a quick snack of something"
+	, "   ###################                       |"
+	, "And while letters scribed in this archaic ink" 
+	, "don't nourish you, a quick snack of something" -- q -> clear
 	, "smaller may give you time to gather your wits,"
-	, "and bring a spell to mind...     #" -- ... is a hint
-	, "              ####################"
-	, "At least this old crumbling parchment has lots of" 
+	, "and bring a spell to mind...      " -- ... is a hint
+	, "                                 |"
+	, "At least this old crumbling parchment has lots of" -- must dive
 	, "little holes, so it's easy to squeeze through from"
-	, "front to back,#and back again. "
-	, "              #"
+	, "front to back, and back again. "
+	, "              |"
 	, "                   ~ ~ ~ ~ ~ ~"
 	, ""
 	]
