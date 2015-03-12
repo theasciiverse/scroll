@@ -37,9 +37,12 @@ startingSpells = S.fromList
 	, genocide
 	]
 
+invokeString :: String -> String
+invokeString ingredients = "«" ++ map toUpper ingredients ++ "»"
+
 spell :: String -> String -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
 spell name ingredients hint = Spell name 
-	(hint ("«" ++ map toUpper ingredients ++ "»"))
+	(hint (invokeString ingredients))
 	(S.fromList $ map CI.mk ingredients)
 
 obliterate :: Spell
@@ -54,7 +57,53 @@ obliterate = spell "Vomit" "v" (++ " helps when you've swallowed too many letter
 new :: Spell
 new = spell "New" "new" (++ "is a way to change what magic letters do") $ \cont -> do
 	removeIngredients new
-	cont
+	promptingredient cont
+  where
+	promptingredient cont = do
+		swallowed <- mapMaybe segmentSwallowed . playerBody <$> gets player
+		prompt ("Pick the new spell's ingredient: [" ++ swallowed ++ "]") $ \i ->
+			case i of
+				(EventCharacter c) | (CI.mk c `elem` map CI.mk swallowed) -> do
+					removeIngredients' (S.singleton (CI.mk c))
+					possibilities <- checkSpells (const True) <$> gets player
+					case possibilities of
+						[] -> do
+							showMessage "Failed to create new spell: You have no spells swallowed."
+							cont
+						[s] -> do
+							addnewspell c s
+							cont
+						_ -> promptknownspell cont c
+				_ -> promptingredient cont
+
+	promptknownspell cont ingredient = do
+		let retry = promptknownspell cont ingredient
+		prompt ("What spell should " ++ invokeString [ingredient] ++ " invoke?") $ \i ->
+			case i of
+				(EventCharacter c) -> do
+					p <- gets player
+					case toggleInvoke c p of
+						(InvokedChar, p') -> do
+							change p'
+							case checkInvokedSpells p' of
+								[] -> retry
+								l -> do
+									mapM_ (addnewspell ingredient) l
+									cont
+						(DeInvokedChar, p') -> do
+							change p'
+							retry
+						(NoInvoke, _) -> retry
+				_ -> retry
+	change p' = modifyPlayer (const p')
+
+	addnewspell ingredient basespell = do
+		let i = S.singleton (CI.mk ingredient)
+		let newspell = basespell { spellIngredients = i }
+		removeIngredients basespell
+		p <- gets player
+		change $ p { playerSpells = S.insert newspell (playerSpells p) }
+		showMessage $ "You can now cast " ++ spellName newspell ++ " using " ++ invokeString [ingredient]
 
 whiteOut :: Spell
 whiteOut = spell "Whiteout" "w" (++ " will clear the way ahead") $ \cont -> do
@@ -201,14 +250,17 @@ toggleInvoke c p = case break matching (playerBody p) of
 -- It's possible for multiple spells to use the same ingredients. In this
 -- case, all matching spells are returned.
 checkInvokedSpells :: Player -> [Spell]
-checkInvokedSpells p = S.toList matches
+checkInvokedSpells = checkSpells segmentInvoked
+
+checkSpells :: (Segment -> Bool) -> Player -> [Spell]
+checkSpells f p = S.toList matches
   where
-	invokedingredients = S.fromList $ map CI.mk $ catMaybes $
+	ingredients = S.fromList $ map CI.mk $ catMaybes $
 		map avail $ playerBody p
 	avail s
-		| segmentInvoked s = segmentSwallowed s
+		| f s = segmentSwallowed s
 		| otherwise = Nothing
-	match sp = all (`S.member` invokedingredients) $ S.toList $ spellIngredients sp
+	match sp = all (`S.member` ingredients) $ S.toList $ spellIngredients sp
 	matches = S.filter match (playerSpells p)
 
 removeIngredients :: Spell -> M ()
