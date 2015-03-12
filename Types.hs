@@ -107,14 +107,15 @@ data Spell = Spell
 	{ spellName :: String
 	, spellHint :: String
 	, spellIngredients :: Set (CI Char)
+	, spellWord :: String -- same as ingredients, but ordered
 	, spellAction :: (M NextStep -> M NextStep)
 	}
 
 instance Eq Spell where
-	a == b = spellName a == spellName b
+	a == b = (spellName a, spellIngredients a) == (spellName b, spellIngredients b)
 
 instance Ord Spell where
-	compare a b = spellName a `compare` spellName b
+	compare a b = (spellName a, spellIngredients a) `compare` (spellName b, spellIngredients b)
 
 -- Calculates a new state of the world based on the provided Input.
 -- Returns new View, and a continuation to handle the next step.
