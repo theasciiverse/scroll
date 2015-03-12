@@ -12,6 +12,7 @@ import Player.Move
 import Peruser
 import Spell
 import CharMap
+import Poison
 
 mainLoop :: Step
 mainLoop (EventCharacter c) = case M.lookup c charMap of
@@ -70,7 +71,7 @@ diveIn = go =<< diveThrough
 
 move :: Direction -> M NextStep
 move DDive = diveIn
-move d = go =<< checkedMove d
+move d = go =<< checkedMove =<< supportStaggaring d
   where
 	go CannotMove = ignore
 	go EscapedScroll = escapedScroll

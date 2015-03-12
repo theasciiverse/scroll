@@ -73,6 +73,7 @@ data Player = Player
 	, playerSpells :: Set Spell
 	, playerEnergized :: Bool
 	, playerBerzerk :: Bool
+	, playerStaggering :: Bool
 	}
 
 instance Default Player where
@@ -85,6 +86,7 @@ instance Default Player where
 		, playerSpells = S.empty
 		, playerEnergized = False
 		, playerBerzerk = False
+		, playerStaggering = False
 		}
 
 data Segment = Segment

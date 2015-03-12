@@ -50,7 +50,7 @@ playerConsume cont = handle
 		Just poison -> do
 			immediateConsume
 			modifyPlayer $ \p -> p { playerSwallowing = Nothing }
-			poison cont
+			poison c cont
 		Nothing -> do
 			swallowIngredient c cont
 	handle _ = do
