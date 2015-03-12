@@ -42,6 +42,7 @@ spell :: String -> String -> (String -> String) -> (M NextStep -> M NextStep) ->
 spell name ingredients hint = Spell name 
 	(hint (invokeString ingredients))
 	(S.fromList $ map CI.mk ingredients)
+	ingredients
 
 obliterate :: Spell
 obliterate = spell "Vomit" "v" (++ " helps when you've swallowed too many letters") $ \cont -> do
@@ -96,7 +97,7 @@ new = spell "New" "new" (++ "is a way to change what magic letters do")
 
 	addnewspell ingredient basespell = do
 		let i = S.singleton (CI.mk ingredient)
-		let newspell = basespell { spellIngredients = i }
+		let newspell = basespell { spellIngredients = i, spellWord = [ingredient] }
 		removeIngredients basespell
 		p <- gets player
 		change $ p { playerSpells = S.insert newspell (playerSpells p) }
@@ -291,10 +292,24 @@ teachRandomSpell p = do
 	avail <- gets spells
 	let unknown = S.difference avail known
 	if S.null unknown
-		then go (S.union avail known)
+		then do
+			showMessage "You wrack your brain, but any more spells, you'll have to learn."
+			return p
 		else go unknown
   where
 	go set = do
 		s <- randFrom (S.toList set)
 		showMessage $ "You remember a spell: " ++ spellHint s
 		return $ p { playerSpells = S.insert s (playerSpells p) }
+
+spellInventory :: M [String]
+spellInventory = header . map fmt . S.toList . playerSpells <$> gets player
+  where
+	header l = "  Spell Inventory" : "" : l
+	fmt s = concat 
+		[ "  "
+		, pad maxspellname $ spellName s
+		, pad 6 $ invokeString $ spellWord s
+		]
+	pad n s = s ++ (replicate (1 + n - length s) ' ')
+	maxspellname = maximum $ map (length . spellName) (S.toList allSpells)

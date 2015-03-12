@@ -19,6 +19,7 @@ mainLoop (EventCharacter 'h') = move DLeft
 mainLoop (EventCharacter 'j') = move DDown
 mainLoop (EventCharacter 'k') = move DUp
 mainLoop (EventCharacter 'l') = move DRight
+mainLoop (EventCharacter 'i') = inventory
 mainLoop (EventCharacter '.') = wait
 mainLoop (EventSpecialKey KeyLeftArrow) = move DLeft
 mainLoop (EventSpecialKey KeyDownArrow) = move DDown
@@ -91,6 +92,11 @@ invokeSwallowed c = do
 		(NoInvoke, _) -> ignore
   where
 	change p' = modifyPlayer (const p')
+
+inventory :: M NextStep
+inventory = do
+	restore <- showWindow =<< spellInventory
+	next $ \_ -> restore >> ignore
 
 checkQuit :: M NextStep
 checkQuit = prompt "Are you sure you want to quit? [yn]" $ \i -> case i of

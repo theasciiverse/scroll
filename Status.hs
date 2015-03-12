@@ -11,24 +11,27 @@ import World
 import Rand
 import Player
 import Utility.Percentage
+import DeepCopy
 
 -- The string will be truncated at the edge of the scroll.
 stringAt :: Pos -> String -> M ()
 stringAt (x, y) s = do
 	w <- worldWidth
-	let maxsz = w - 3 - x
-	let s' = map underline $ take maxsz s
-	forM_ [0..length s' - 1] $ \n -> do
-		writeWorld (x + n, y) (s' !! n)
-   where
- 	underline c
-		| isSpace c = '_'
-		| otherwise = c
+	h <- worldHeight
+	unless (y >= h) $ do
+		let maxsz = w - 3 - x
+		let s' = take maxsz s
+		forM_ [0..length s' - 1] $ \n -> do
+			writeWorld (x + n, y) (s' !! n)
 
 inEndCap :: Int -> String -> M ()
 inEndCap x s = do
 	pos <- inEndCap' x
-	stringAt pos s
+	stringAt pos (map underline s)
+   where
+ 	underline c
+		| isSpace c = '_'
+		| otherwise = c
 
 inEndCap' :: Int -> M Pos
 inEndCap' x = do
@@ -137,3 +140,17 @@ statOffset :: M Int
 statOffset = do
 	w <- worldWidth
 	return $ w - 4 - 2
+
+-- Returns action to restore the world.
+showWindow :: [String] -> M (M ())
+showWindow l = do
+	w <- gets world
+	orig <- deepCopy w
+	forM_ [0..length l' - 1] $ \n -> do
+		stringAt (3,n+3) (l' !! n)
+	return $ modify $ \s -> s { world = orig }
+  where
+	l' = map sideborder (borderline : l ++ [borderline])
+	borderline = replicate sz '#'
+	sideborder s = "#" ++ s ++ replicate (sz - length s) ' ' ++ "#"
+	sz = maximum (map length l)
