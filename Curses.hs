@@ -75,15 +75,16 @@ drawSegment palette s
 				putGlyph $ swallowedGlyph c
 	| otherwise = return ()
 
-drawWindow :: Integer -> Window -> Update ()
-drawWindow ymax (Window (x,y) l) = do
-	let xI = fromIntegral x
-	let yI = fromIntegral y
-	forM_ [0..length l - 1] $ \n -> do
-		let yp = yI+fromIntegral n
-		when (yp < ymax) $ do
-			moveCursor yp xI
-			drawString (l !! n)
+drawWindow :: Integer -> Int -> Window -> Update ()
+drawWindow ymax xmax (Window (x,y) l) =
+	when (x < xmax) $ do
+		let xI = fromIntegral x
+		let yI = fromIntegral y
+		forM_ [0..length l - 1] $ \n -> do
+			let yp = yI+fromIntegral n
+			when (yp < ymax) $ do
+				moveCursor yp xI
+				drawString (l !! n)
 
 displayView :: View -> Palette -> Curses Event
 displayView view palette = loop (viewVisible view) 0 0
@@ -116,7 +117,7 @@ displayView view palette = loop (viewVisible view) 0 0
 						drawString cs
 
 			drawPlayer palette (viewPlayer view)
-			mapM_ (drawWindow ymaxI) (viewWindows view)
+			mapM_ (drawWindow ymaxI xmax) (viewWindows view)
 		render
 
 		let again = loop yv xdelta ydelta
