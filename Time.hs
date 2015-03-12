@@ -10,11 +10,21 @@ next :: Step -> M NextStep
 next = nextStep . Just
 
 nextStep :: Maybe Step -> M NextStep
-nextStep cont = showMessages cont $ \a -> do
+nextStep cont = showMessages cont nextStep'
+
+nextStep' :: Maybe Step -> M NextStep
+nextStep' a = do
 	showHint
 	showStats
 	view <- lift . mkView =<< get
 	return $ NextStep view a
+
+prompt :: String -> Step -> M NextStep
+prompt p a = do
+	showHint
+	showStats
+	immediateMessage p
+	nextStep' (Just a)
 
 -- Fork off a long duration job as a separate thread.
 --

@@ -93,15 +93,13 @@ invokeSwallowed c = do
 	change p' = modifyPlayer (const p')
 
 checkQuit :: M NextStep
-checkQuit = do
-	immediateMessage "Are you sure you want to quit? [yn]"
-	next $ \i -> case i of
-		EventCharacter 'y' -> do
-			showMessage "Bye!"
-			endThread
-		_ -> do
-			clearMessage
-			ignore
+checkQuit = prompt "Are you sure you want to quit? [yn]" $ \i -> case i of
+	EventCharacter 'y' -> do
+		showMessage "Bye!"
+		endThread
+	_ -> do
+		clearMessage
+		ignore
 
 escapedScroll :: M NextStep
 escapedScroll = do
