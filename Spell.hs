@@ -55,9 +55,8 @@ obliterate = spell "Vomit" "v" (++ " helps when you've swallowed too many letter
 	cont
 
 new :: Spell
-new = spell "New" "new" (++ "is a way to change what magic letters do") $ \cont -> do
-	removeIngredients new
-	promptingredient cont
+new = spell "New" "new" (++ "is a way to change what magic letters do") 
+	promptingredient
   where
 	promptingredient cont = do
 		swallowed <- mapMaybe segmentSwallowed . playerBody <$> gets player
@@ -107,7 +106,6 @@ new = spell "New" "new" (++ "is a way to change what magic letters do") $ \cont 
 
 whiteOut :: Spell
 whiteOut = spell "Whiteout" "w" (++ " will clear the way ahead") $ \cont -> do
-	removeIngredients whiteOut
 	p <- gets player
 	modifyPlayer $ removeSwallowing (const True)
 	writeWorld (playerHead p) ' '
@@ -162,7 +160,6 @@ genocide = spell "Genocide Letter" "gen"
 	removeall c cont = do
 		let toremove = CI.mk c
 		let removable = (== toremove)
-		removeIngredients genocide
 		p <- gets player
 		let playercharacters = '@' : map (bodyChar . segmentDirection) (playerBody p)
 		let selfgenocide = c `elem` playercharacters
@@ -192,7 +189,6 @@ genocide = spell "Genocide Letter" "gen"
 
 dream :: Spell
 dream = spell "Dream" "z" (++ "lulls you away into dreamland" ) $ \cont -> do
-	removeIngredients dream
 	-- Deep copy is needed because S contains mutable vectors,
 	-- and the dream would otherwise alter them.
 	st <- deepCopy =<< get
@@ -284,4 +280,6 @@ removeIngredients' is = do
 -- Invokes all the listed spells, in order.
 invoke :: [Spell] -> M NextStep -> M NextStep
 invoke [] cont = cont
-invoke (s:rest) cont = spellAction s (invoke rest cont)
+invoke (s:rest) cont = do
+	removeIngredients s
+	spellAction s (invoke rest cont)
