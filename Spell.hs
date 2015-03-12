@@ -19,20 +19,22 @@ import Level.Border
 import Rand
 import DeepCopy
 
+type SpellAction = M NextStep -> M NextStep
+
 -- All spells in the game. Note though that the spells active in the world
 -- can change at run time; it's in the state.
 allSpells :: S.Set Spell
 allSpells = S.fromList
-	[ whiteOut
-	, genocide
-	, dream
+	[ spell "Whiteout" "b" (++ " will clear the way ahead") whiteOut
+	, spell "Genocide Letter" "gen" (\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) genocide
+	, spell "Dream" "z" (++ " lulls you away into dreamland" ) dream
 	] `S.union` startingSpells
 
 -- All spells that the player starts off knowning.
 startingSpells :: S.Set Spell
 startingSpells = S.fromList
-	[ obliterate
-	, new
+	[ spell "Vomit" "v" (++ " helps when you've swallowed too many letters") vomit
+	, spell "New" "new" (++ "is a way to change what magic letters do") new
 	]
 
 invokeString :: String -> String
@@ -44,8 +46,8 @@ spell name ingredients hint = Spell name
 	(S.fromList $ map CI.mk ingredients)
 	ingredients
 
-obliterate :: Spell
-obliterate = spell "Vomit" "v" (++ " helps when you've swallowed too many letters") $ \cont -> do
+vomit :: SpellAction
+vomit cont = do
 	showMessage "You cast a spell to clear your stomach."
 	p <- gets player
 	let l = catMaybes $ playerSwallowing p : (map segmentSwallowed (playerBody p))
@@ -53,9 +55,8 @@ obliterate = spell "Vomit" "v" (++ " helps when you've swallowed too many letter
 	modifyPlayer $ removeSwallowing (const True)
 	cont
 
-new :: Spell
-new = spell "New" "new" (++ "is a way to change what magic letters do") 
-	promptingredient
+new :: SpellAction
+new = promptingredient
   where
 	promptingredient cont = do
 		swallowed <- mapMaybe segmentSwallowed . playerBody <$> gets player
@@ -103,8 +104,8 @@ new = spell "New" "new" (++ "is a way to change what magic letters do")
 		change $ p { playerSpells = S.insert newspell (playerSpells p) }
 		showMessage $ "You can now cast " ++ spellName newspell ++ " using " ++ invokeString [ingredient]
 
-whiteOut :: Spell
-whiteOut = spell "Whiteout" "k" (++ " will clear the way ahead") $ \cont -> do
+whiteOut :: SpellAction
+whiteOut cont = do
 	p <- gets player
 	modifyPlayer $ removeSwallowing (const True)
 	writeWorld (playerHead p) ' '
@@ -146,10 +147,8 @@ whiteOut = spell "Whiteout" "k" (++ " will clear the way ahead") $ \cont -> do
 				writeWorld pos ' '
 				return True
 
-genocide :: Spell
-genocide = spell "Genocide Letter" "gen"
-	(\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" )
-	promptletter
+genocide :: SpellAction
+genocide = promptletter
   where
 	promptletter cont = prompt "Genocide which letter?" $ \i -> case i of
 		(EventCharacter c)
@@ -189,8 +188,8 @@ genocide = spell "Genocide Letter" "gen"
 					writeWorld (x,y) ' '
 					
 
-dream :: Spell
-dream = spell "Dream" "z" (++ " lulls you away into dreamland" ) $ \cont -> do
+dream :: SpellAction
+dream cont = do
 	-- Deep copy is needed because S contains mutable vectors,
 	-- and the dream would otherwise alter them.
 	st <- deepCopy =<< get
