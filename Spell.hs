@@ -283,6 +283,7 @@ removeIngredients' is = do
 invoke :: [Spell] -> M NextStep -> M NextStep
 invoke [] cont = cont
 invoke (s:rest) cont = do
+	isSpellCaster
 	removeIngredients s
 	spellAction s (invoke rest cont)
 

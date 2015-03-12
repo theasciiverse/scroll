@@ -11,6 +11,9 @@ import Level.Border
 modifyPlayer :: (Player -> Player) -> M ()
 modifyPlayer f = modify $ \s -> s { player = f (player s) }
 
+isSpellCaster :: M ()
+isSpellCaster = modify $ \s -> s { player = (player s) { spellCaster = True } }
+
 shiftBody :: Player -> Segment -> [Segment]
 shiftBody p segment
 	| playerLen p == 0 = []
