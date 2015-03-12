@@ -1,4 +1,4 @@
-module Level.Help where
+module Level.Tutorial where
 
 import GPL
 import Types

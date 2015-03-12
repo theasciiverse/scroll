@@ -1,6 +1,6 @@
 module Level where
 
-import Level.Help
+import Level.Tutorial
 import Level.Border
 import Types
 

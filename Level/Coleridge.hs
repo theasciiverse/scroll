@@ -4,7 +4,7 @@ module Level.Coleridge where
 
 import Types
 import Level.Shuffle
-import Level.Help
+import Level.Tutorial
 import Rand
 
 -- We start the level with the scroll already partly read;
