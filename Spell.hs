@@ -66,6 +66,7 @@ vomit cont = do
 	let l = catMaybes $ playerSwallowing p : (map segmentSwallowed (playerBody p))
 	removeIngredients' (S.fromList $ map CI.mk l)
 	modifyPlayer $ removeSwallowing (const True)
+	writeWorld (getPos p) '*'
 	cont
 
 new :: SpellAction
