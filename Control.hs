@@ -49,7 +49,7 @@ wait = continue
 showHelp :: M NextStep
 showHelp = go =<< gets helpShown
   where
-	go True = helpWindow >> ignore
+	go True = showwindow
 	go False = do
 		modify $ \s -> s { helpShown = True }
 		ok <- checkCanDive
@@ -61,7 +61,10 @@ showHelp = go =<< gets helpShown
 	tutorialdive True = do
 		showMessage "You dive through a crack in the scroll, to its back!"
 		continue
-	tutorialdive False = helpWindow >> ignore
+	tutorialdive False = showwindow
+	showwindow = do
+		helpWindow
+		next $ \_ -> clearWindows >> ignore
 
 diveIn :: M NextStep
 diveIn = go =<< diveThrough
