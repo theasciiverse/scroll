@@ -77,7 +77,7 @@ vomit cont = do
 	writeWorld (getPos p) '*'
 
 	when (playerLen p > 4 && length (playerBody p) > 4 && length l >= 3)  $ do
-		roll <- randM $ randomR (0, 10)
+		roll <- randM $ randomR (0, 15)
 		when (playerLen p > roll) $ do
 			modifyPlayer $ \pl -> pl
 				{ playerLen = playerLen pl - 1
