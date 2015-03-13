@@ -191,7 +191,7 @@ genocide = promptletter
 		showMessage $ concat
 			[ "You genocided all "
 			, if energized then "" else "visible "
-			, if selfgenocide then [c] else unicodeCharName c ++ "'s!"
+			, if selfgenocide then [c] else unicodeCharString c ++ "'s!"
 			]
 		-- remove from mouth
 		modifyPlayer $ removeSwallowing (removable . CI.mk)

@@ -62,7 +62,10 @@ unicodeCharDesc c
 	| l1 `elem` "AEIOU" = "an " ++ s
 	| otherwise = "a " ++ s
   where
-  	s@(l1:_) = maybe [c] B.unpack (unicodeCharName c)
+  	s@(l1:_) = unicodeCharString c
+
+unicodeCharString :: Char -> String
+unicodeCharString c = maybe [c] B.unpack (unicodeCharName c)
 
 unicodeCharName :: Char -> Maybe B.ByteString
 unicodeCharName c = M.lookup (ord c) unicodeCharMap

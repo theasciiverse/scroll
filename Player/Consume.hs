@@ -36,7 +36,9 @@ playerConsume cont = handle
 		cont
 	handle ',' = powerup cont
 	handle '\'' = powerup cont
-	handle c | isPunctuation c || isSymbol c = cont
+	handle c | isPunctuation c || isSymbol c = do
+		showMessage $ "You turn up your nose at eating the " ++ unicodeCharString c
+		cont
 	handle c | isEdible c = do
 		m <- gets poisons
 		case M.lookup (CI.mk c) m of

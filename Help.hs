@@ -5,16 +5,17 @@ import Status
 
 helpWindow :: M ()
 helpWindow = showWindow (3,3) $ map (\l -> " " ++ l ++ " ")
-	[ "Move: HJKL or arrow keys"
+	[ "Move: hjkl or arrow keys"
 	, ""
 	, "Navigate through the whitespace on your way down the scroll."
 	, "Move over a letter to swallow it. (Punctuation is tasty too!)"
 	, "You cannot move entirely past some swallowed letters."
 	, "(Back up if you get stuck!)"
 	, ""
-	, "D: Dive to other side of scroll"
+	, "d: Dive to other side of scroll"
 	, "TAB: Force screen refresh"
-	, "I: Spell inventory"
+	, "Q: Quit the game"
+	, "i: Spell inventory"
 	, ""
 	, "To cast a spell, swallow the spell components,"
 	, "and type the magic letter or phrase."
