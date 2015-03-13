@@ -317,8 +317,14 @@ reversePlayer cont = do
 wish :: SpellAction
 wish cont = prompt ("What letter do you wish for?") $ \ev -> case ev of
 	(EventCharacter want) -> do
-		let uwant = toUpper want
-		showMessage $ "A scattering of " ++ unicodeCharString uwant ++ "'s appear!"
+		result <- if isSpace want
+			then do
+				roll <-randM $ randomR (1,10 :: Int)
+				if roll < 3
+					then return '|'
+					else return $ toUpper want
+			else return $ toUpper want
+		showMessage $ "A scattering of " ++ unicodeCharString result ++ "'s appear!"
 		width <- worldWidth
 		bodypos <- S.fromList <$> wormPositions
 		mapWorld $ \p@(x,_) c ->
@@ -327,7 +333,7 @@ wish cont = prompt ("What letter do you wish for?") $ \ev -> case ev of
 				else do
 					roll <- randM $ randomR (1,width)
 					return $ if roll == x
-						then Just uwant
+						then Just result
 						else Nothing
 		cont
 	_ -> wish cont
