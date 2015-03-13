@@ -49,11 +49,11 @@ charSet = S.fromList $ concat
 	, ingredients "new" SpellNew
 	, ingredients "gen" SpellGenocide
 	, ingredients "ogo" SpellDream
-	, ingredients "wi" SpellWish
+	, ingredients "ws" SpellWish
 
 	-- poisons
 	, poison 'm' PoisonMold
-	, poison 's' PoisonStunner
+	, poison 'c' PoisonStunner
 	, poison 'f' PoisonFungus
 	]
   where
