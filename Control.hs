@@ -123,13 +123,34 @@ checkQuit = prompt "Are you sure you want to quit? [yn]" $ \i -> case i of
 		clearMessage
 		ignore
 
-escapedScroll :: M NextStep
-escapedScroll = do
-	showMessage "You escaped the scroll! You win!"
-	next $ const endThread
-
 forceRedraw :: M NextStep
 forceRedraw = do
 	view <- lift . mkView =<< get
 	let view' = view { viewForceRedraw = True }
 	return $ NextStep view' (Just mainLoop)
+
+escapedScroll :: M NextStep
+escapedScroll = do
+	showMessage "You escaped the scroll! You win!"
+	next $ victorydance (30 :: Int)
+  where
+	victorydance 0 _ = endThread
+	victorydance n e = do
+		let dir = case e of
+			(EventCharacter c) -> case M.lookup c charMap of
+				Just (CharControl (Movement d))
+					| d /= DUp && d /= DDive -> d
+				_ -> DDown
+			(EventSpecialKey KeyLeftArrow) -> DLeft
+			(EventSpecialKey KeyRightArrow) -> DRight
+			_ -> DDown
+		moveaway DDown
+		when (dir /= DDown) $
+			moveaway dir
+		next $ victorydance (n-1)
+	
+	moveaway dir = do
+		hpos <- getPos <$> gets player
+		let seg = Segment hpos dir CurrentSide Nothing False
+		setHeadPos $ directionOffset dir `offsetPos` hpos
+		modifyPlayer $ \p -> p { playerBody = shiftBody p seg }
