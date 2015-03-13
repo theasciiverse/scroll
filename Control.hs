@@ -3,6 +3,8 @@ module Control where
 import Control.Monad.State.Strict
 import UI.NCurses (Event(..), Key(..))
 import qualified Data.Map as M
+import Data.Maybe
+import Control.Applicative
 
 import Types
 import Status
@@ -78,7 +80,7 @@ move d = go =<< checkedMove =<< supportStaggaring d
 	go (SuccessfulMove a) = a continue
 	go SuccessfulBacktrack = continue
 	go TooFullToMove = do
-		showMessage "You're stuffed too full to move."
+		showMessage $ "You've swallowed some letters, and cannot drag them along."
 		ignore
 
 invokeSwallowed :: Char -> M NextStep
