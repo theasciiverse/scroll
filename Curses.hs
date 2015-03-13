@@ -33,8 +33,10 @@ paint palette selectcolor a = do
 	setColor defaultColorID
 	return r
 
-putGlyph :: Glyph -> Update ()
-putGlyph g = drawLineH (Just g) 1
+putGlyph :: Pos -> Glyph -> Update ()
+putGlyph (x,y) g = do
+	moveCursor (fromIntegral y) (fromIntegral x)
+	drawLineH (Just g) 1
 
 headGlyph :: Glyph
 headGlyph = bodyGlyph '@'
@@ -50,9 +52,6 @@ stomachColor s
 	| segmentInvoked s = invokedColor
 	| otherwise = swallowedColor
 
-cursorTo :: Pos -> Update ()
-cursorTo (x, y) = moveCursor (fromIntegral y) (fromIntegral x)
-
 drawPlayer :: Palette -> Player -> Update ()
 drawPlayer palette p = do
 	-- draw the body from the last segment to first, since
@@ -61,18 +60,16 @@ drawPlayer palette p = do
 		drawSegment palette
 
 	-- draw head last so the cursor is over it
-	cursorTo (playerHead p)
-	putGlyph headGlyph
+	putGlyph (playerHead p) headGlyph
 
 drawSegment :: Palette -> Segment -> Update ()
 drawSegment palette s
-	| segmentSide s == CurrentSide = do
-		cursorTo (segmentPos s)
+	| segmentSide s == CurrentSide =
 		case segmentSwallowed s of
-			Nothing -> putGlyph $ bodyGlyph $
+			Nothing -> putGlyph (segmentPos s) $ bodyGlyph $
 				bodyChar $ segmentDirection s
 			Just c -> paint palette (stomachColor s) $
-				putGlyph $ swallowedGlyph c
+				putGlyph (segmentPos s) $ swallowedGlyph c
 	| otherwise = return ()
 
 drawWindow :: Integer -> Int -> Window -> Update ()
