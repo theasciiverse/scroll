@@ -33,10 +33,15 @@ paint palette selectcolor a = do
 	setColor defaultColorID
 	return r
 
-putGlyph :: Pos -> Glyph -> Update ()
-putGlyph (x,y) g = do
-	moveCursor (fromIntegral y) (fromIntegral x)
-	drawLineH (Just g) 1
+type MaxPos = Pos
+
+-- Checks window bounds.
+putGlyph :: MaxPos -> Pos -> Glyph -> Update ()
+putGlyph (xmax, ymax) (x,y) g
+	| x < xmax && x > 0 && y < ymax && y > 0 = do
+		moveCursor (fromIntegral y) (fromIntegral x)
+		drawLineH (Just g) 1
+	| otherwise = return ()
 
 headGlyph :: Glyph
 headGlyph = bodyGlyph '@'
@@ -52,24 +57,24 @@ stomachColor s
 	| segmentInvoked s = invokedColor
 	| otherwise = swallowedColor
 
-drawPlayer :: Palette -> Player -> Update ()
-drawPlayer palette p = do
+drawPlayer :: MaxPos -> Palette -> Player -> Update ()
+drawPlayer maxpos palette p = do
 	-- draw the body from the last segment to first, since
 	-- segments sometimes sit on top of other segments.
 	forM_ (reverse (playerBody p)) $
-		drawSegment palette
+		drawSegment maxpos palette
 
 	-- draw head last so the cursor is over it
-	putGlyph (playerHead p) headGlyph
+	putGlyph maxpos (playerHead p) headGlyph
 
-drawSegment :: Palette -> Segment -> Update ()
-drawSegment palette s
+drawSegment :: MaxPos -> Palette -> Segment -> Update ()
+drawSegment maxpos palette s
 	| segmentSide s == CurrentSide =
 		case segmentSwallowed s of
-			Nothing -> putGlyph (segmentPos s) $ bodyGlyph $
+			Nothing -> putGlyph maxpos (segmentPos s) $ bodyGlyph $
 				bodyChar $ segmentDirection s
 			Just c -> paint palette (stomachColor s) $
-				putGlyph (segmentPos s) $ swallowedGlyph c
+				putGlyph maxpos (segmentPos s) $ swallowedGlyph c
 	| otherwise = return ()
 
 drawWindow :: Integer -> Int -> Window -> Update ()
@@ -113,7 +118,7 @@ displayView view palette timeoutms = loop (viewVisible view) 0 0
 						moveCursor yI xoffI
 						drawString cs
 
-			drawPlayer palette (viewPlayer view)
+			drawPlayer (xmax, ymax) palette (viewPlayer view)
 			mapM_ (drawWindow ymaxI xmax) (viewWindows view)
 		render
 
