@@ -35,6 +35,7 @@ allSpells = S.fromList
 	, spell SpellDream "Dream" (++ " lulls you away into dreamland" ) dream
 	, spell SpellBerzerk "Berzerk" (++ " makes you mad and strong") berzerk
 	, spell SpellReverse "Reverse" (++ "turns back to front") reversePlayer
+	, spell SpellWish "Wish" (++ " will give you any letter you wish" ) wish
 	] `S.union` startingSpells
 
 -- All spells that the player starts off knowning.
@@ -42,7 +43,6 @@ startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ spell SpellVomit "Vomit" (++ " helps when you've swallowed too many letters") vomit
 	, spell SpellNew "New" (++ "is a way to change what magic letters do") new
-	, spell SpellGenocide "Genocide Letter" (\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) genocide
 	]
 
 invokeString :: String -> String
@@ -207,15 +207,10 @@ genocide = promptletter
 				endThread
 			else cont
 
-	removeworld c = do
-		height <- worldHeight
-		width <- worldWidth
-		-- Avoid changing the caps of the scroll.
-		forM_ [2..height-3] $ \y ->
-			forM_ [0..width-1] $ \x -> do
-				v <- readWorld (x,y)
-				when (v == c) $
-					writeWorld (x,y) ' '
+	removeworld c = mapWorld $ \_ v -> return $
+		if (v == c)
+			then Just ' '
+			else Nothing
 
 	removebuffer c = do
 		b <- fst <$> gets bottomBuffer
@@ -303,6 +298,24 @@ reversePlayer cont = do
 	success = do
 		showMessage "All of a sudden, you're going backwards!"
 		cont
+
+wish :: SpellAction
+wish cont = prompt ("What letter do you wish for?") $ \ev -> case ev of
+	(EventCharacter want) -> do
+		let uwant = toUpper want
+		showMessage $ "A scattering of " ++ unicodeCharString uwant ++ "'s appear!"
+		width <- worldWidth
+		bodypos <- S.fromList <$> wormPositions
+		mapWorld $ \p@(x,_) c ->
+			if isSpace c || isBoundry c || p `S.member` bodypos
+				then return Nothing
+				else do
+					roll <- randM $ randomR (1,width)
+					return $ if roll == x
+						then Just uwant
+						else Nothing
+		cont
+	_ -> wish cont
 
 data ToggleInvokeResult
 	= InvokedChar

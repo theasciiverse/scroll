@@ -107,7 +107,7 @@ spreadFungus sporechar = do
 	-- the body, on the current scroll side, and plant fungus there.
 	-- Note that fungus is not placed in front of the head.
 	p <- gets player
-	wp <- wormPos
+	wp <- wormPositions
 	let contagionzone = take ((playerLen p `div` 2) + 2) wp
 	let exclusionzone = wp ++ (nearby $ playerHead p)
 	wspos <- filter (`notElem` exclusionzone) . concat
@@ -117,20 +117,7 @@ spreadFungus sporechar = do
 -- If there is no more fungus around the worm's tail the infection is over.
 stillInfected :: Char -> M Bool
 stillInfected sporechar = not . null . concat 
-	<$> (mapM (findNearby (== sporechar)) =<< wormTailPos)
-
--- fungus only spreads on current side
-wormPos :: M [Pos]
-wormPos = do
-	p <- gets player
-	ps <- wormTailPos
-	return (playerHead p : ps)
-
-wormTailPos :: M [Pos]
-wormTailPos = do
-	p <- gets player
-	let segs = filter (\s -> segmentSide s == CurrentSide) (playerBody p)
-	return $ map getPos segs
+	<$> (mapM (findNearby (== sporechar)) =<< wormTailPositions)
 
 growSpore :: Char -> Pos -> M ()
 growSpore sporechar p = do

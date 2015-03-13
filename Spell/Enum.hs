@@ -8,4 +8,5 @@ data SpellEnum
 	| SpellGenocide
 	| SpellBerzerk
 	| SpellReverse
+	| SpellWish
 	deriving (Show, Eq, Ord)

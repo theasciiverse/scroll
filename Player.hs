@@ -79,3 +79,16 @@ removeSwallowing :: (Char -> Bool) -> Player -> Player
 removeSwallowing match p = case playerSwallowing p of
 	Just c | match c -> p { playerSwallowing = Nothing }
 	_ -> p
+
+-- Only positions on the current side of the scroll.
+wormPositions :: M [Pos]
+wormPositions = do
+	p <- gets player
+	ps <- wormTailPositions
+	return (playerHead p : ps)
+
+wormTailPositions :: M [Pos]
+wormTailPositions = do
+	p <- gets player
+	let segs = filter (\s -> segmentSide s == CurrentSide) (playerBody p)
+	return $ map getPos segs

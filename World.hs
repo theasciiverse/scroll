@@ -16,6 +16,19 @@ worldWidth = withWorld $ \w ->
 worldHeight :: M Int
 worldHeight = withWorld (return . MV.length)
 
+mapWorld :: (Pos -> Char -> M (Maybe Char)) -> M ()
+mapWorld f = do
+	height <- worldHeight
+	width <- worldWidth
+	-- Avoid changing the caps of the scroll.
+	forM_ [2..height-3] $ \y ->
+		forM_ [0..width-1] $ \x -> do
+			let pos = (x,y)
+			v <- f pos =<< readWorld pos
+			case v of
+				Just c -> writeWorld pos c
+				Nothing -> return ()
+
 -- Writes a Char to a position in the world.
 writeWorld :: Pos -> Char -> M ()
 writeWorld = writeS withWorld
