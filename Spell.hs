@@ -4,6 +4,7 @@ import Control.Monad.State.Strict
 import qualified Data.Set as S
 import qualified Data.Map as M
 import qualified Data.CaseInsensitive as CI
+import qualified Data.Vector.Mutable as MV
 import Data.Char
 import Data.Maybe
 import Control.Applicative
@@ -41,6 +42,7 @@ startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ spell SpellVomit "Vomit" (++ " helps when you've swallowed too many letters") vomit
 	, spell SpellNew "New" (++ "is a way to change what magic letters do") new
+	, spell SpellGenocide "Genocide Letter" (\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) genocide
 	]
 
 invokeString :: String -> String
@@ -185,13 +187,20 @@ genocide = promptletter
 		p <- gets player
 		let playercharacters = '@' : map (bodyChar . segmentDirection) (playerBody p)
 		let selfgenocide = c `elem` playercharacters
-		showMessage $ "You genocided all visible " ++ if selfgenocide then [c] else unicodeCharDesc c ++ "'s!"
+		energized <- playerEnergized <$> gets player
+		showMessage $ concat
+			[ "You genocided all "
+			, if energized then "" else "visible "
+			, if selfgenocide then [c] else unicodeCharName c ++ "'s!"
+			]
 		-- remove from mouth
 		modifyPlayer $ removeSwallowing (removable . CI.mk)
 		-- remove swallowed
 		removeIngredients' (S.singleton toremove)
 		-- remove from world
 		removeworld c
+		when energized $
+			removebuffer c
 		if selfgenocide
 			then do
 				showMessage "Sadly, that includes parts of you! You die.."
@@ -207,7 +216,17 @@ genocide = promptletter
 				v <- readWorld (x,y)
 				when (v == c) $
 					writeWorld (x,y) ' '
-					
+
+	removebuffer c = do
+		b <- fst <$> gets bottomBuffer
+		let height = MV.length b
+		width <- worldWidth
+		let onb = \a -> lift (a b)
+		forM_ [0..height-1] $ \y ->
+			forM_ [0..width-1] $ \x -> do
+				v <- readS onb (x,y)
+				when (v == c) $
+					writeS onb (x,y) ' '
 
 dream :: SpellAction
 dream cont = do
