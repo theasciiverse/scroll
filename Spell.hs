@@ -142,7 +142,7 @@ whiteOut cont = do
 	showeffect msg n = showMessage (msg n)
 
 	beamlength :: Player -> Integer
-	beamlength p = ceiling (fromIntegral (playerLen p) / (2 :: Double))
+	beamlength p = ceiling (fromIntegral (playerLen p) / if playerEnergized p then 1 else 2 :: Double)
 
 	beam _ _ 0 n = return n
 	beam offset pos len n = do
@@ -249,14 +249,16 @@ berzerk :: SpellAction
 berzerk cont = do
 	showMessage "You fall into a mighty rage!"
 	modifyPlayer $ \p -> p { playerBerzerk = True }
-	len <- playerLen <$> gets player
+	p <- gets player
+	let len = playerLen p
 	duration <- randM $ randomR (len, len * 2)
-	delayAction (min 10 duration) cont $
+	let minduration = if playerEnergized p then 20 else 10
+	delayAction (min minduration duration) cont $
 		-- Multiple berzerk spells can be in effect;
 		-- the first to expire expires them all.
 		whenM (playerBerzerk <$> gets player) $ do
 			showMessage "You stop seeing red.."
-			modifyPlayer $ \p -> p 
+			modifyPlayer $ \pl -> pl
 				{ playerBerzerk = False
 				, playerEnergized = False
 				}
