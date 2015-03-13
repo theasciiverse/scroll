@@ -20,12 +20,21 @@ worldHeight = withWorld (return . MV.length)
 writeWorld :: Pos -> Char -> M ()
 writeWorld = writeS withWorld
 
+writeFlipSide :: Pos -> Char -> M ()
+writeFlipSide = writeS withFlipSide
+
 -- Reads a Char from a position in the world.
 readWorld :: Pos -> M Char
 readWorld = readS withWorld
 
+readFlipSide :: Pos -> M Char
+readFlipSide = readS withFlipSide
+
 withWorld :: (World -> ST RealWorld a) -> M a
 withWorld = withS . (. world)
+
+withFlipSide :: (World -> ST RealWorld a) -> M a
+withFlipSide = withS . (. flipSide)
 
 withS :: (S -> ST RealWorld a) -> M a
 withS a = lift . a =<< get

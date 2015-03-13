@@ -322,7 +322,10 @@ removeIngredients' is = do
   where
 	go seg = case segmentSwallowed seg of
 		Just c | S.member (CI.mk c) is -> do
-			writeWorld (getPos seg) ' '
+			case segmentSide seg of
+				CurrentSide -> writeWorld (getPos seg) ' '
+				FlipSide -> writeFlipSide (getPos seg) ' '
+				InSide -> return ()
 			return $ seg
 				{ segmentSwallowed = Nothing
 				, segmentInvoked = False
