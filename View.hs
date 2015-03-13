@@ -11,6 +11,7 @@ mkView s = View
 	<$> (V.mapM V.freeze =<< V.freeze (world s))
 	<*> pure (player s)
 	<*> pure (windows s)
+	<*> pure False
 
 {- Calculates a viewport into a vector that may be larger than the screen.
  - 

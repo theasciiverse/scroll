@@ -52,6 +52,7 @@ data View = View
 	{ viewVisible :: Vector (Vector Char)
 	, viewPlayer :: Player
 	, viewWindows :: [Window]
+	, viewForceRedraw :: Bool
 	}
 
 type Pos = (Int, Int) -- x, y (from upper left corner)

@@ -15,6 +15,7 @@ import Peruser
 import Spell
 import CharMap
 import Poison
+import Help
 
 mainLoop :: Step
 mainLoop (EventCharacter c) = case M.lookup c charMap of
@@ -44,21 +45,21 @@ wait :: M NextStep
 wait = continue
 
 showHelp :: M NextStep
-showHelp = do
-	modify $ \s -> s { helpShown = True }
-	ok <- checkCanDive
-	if ok
-		then go =<< diveThrough
-		else do
-			showMessage "Somewhere around here is a hole, to dive through to the back of the scroll. Now, where did it go?"
-			ignore
+showHelp = go =<< gets helpShown
   where
-	go True = do
+	go True = helpWindow >> ignore
+	go False = do
+		modify $ \s -> s { helpShown = True }
+		ok <- checkCanDive
+		if ok
+			then tutorialdive =<< diveThrough
+			else do
+				showMessage "Somewhere around here is a hole, to dive through to the back of the scroll. Now, where did it go?"
+				ignore
+	tutorialdive True = do
 		showMessage "You dive through a crack in the scroll, to its back!"
 		continue
-	go False = do
-		showMessage "Go back!"
-		ignore
+	tutorialdive False = helpWindow >> ignore
 
 diveIn :: M NextStep
 diveIn = go =<< diveThrough
