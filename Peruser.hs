@@ -65,7 +65,7 @@ checkDanger = do
 	return $ 
 		if atTop (playerHead p)
 			then HeadCrush
-			else case break (atTop . getPos) (playerBody p) of
+			else case break (atTop . getPos) (filter (\s -> segmentSide s /= InSide) (playerBody p)) of
 				(_uncrushed, []) -> Safe
 				(uncrushed, _) -> SegmentCrush uncrushed
 
