@@ -42,12 +42,12 @@ tutorial = map (replace '#' ' ')
 	, "In this situation, it's hard to#remember the spells"
 	, "you've learned before, browsing#seas of shining words."
 	, "                           #####"
-	, "One that comes to mind is «v», great when you have"
+	, "One that comes to mind is \"v\", great when you have"
 	, "too many letters stuck in your stomach. (Greedy worm!)" -- v -> clear
 	, "It can get you past many problems."
 	, "                           ######"
 	, "    Some spells are longer, and quite hard to find,"
-	, "like «new», which magics up a new way to cast a spell,"
+	, "like \"new\", which magics up a new way to cast a spell,"
 	, "     out of other letters you've consumed." -- new + k + v -> q = v
 	, "   ##############################"
 	, "Oh,#that's a powerful one indeed!"

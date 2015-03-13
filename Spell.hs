@@ -44,7 +44,7 @@ startingSpells = S.fromList
 	]
 
 invokeString :: String -> String
-invokeString ingredients = "«" ++ map toUpper ingredients ++ "»"
+invokeString ingredients = "\"" ++ map toUpper ingredients ++ "\""
 
 spell :: SpellEnum -> SpellName -> (String -> String) -> (M NextStep -> M NextStep) -> Spell
 spell spellenum name hint = Spell name 
