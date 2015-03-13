@@ -74,20 +74,24 @@ new = promptingredient
   where
 	promptingredient cont = do
 		swallowed <- mapMaybe segmentSwallowed . playerBody <$> gets player
-		prompt ("Pick the new spell's ingredient: [" ++ swallowed ++ "]") $ \i ->
-			case i of
-				(EventCharacter c) | (CI.mk c `elem` map CI.mk swallowed) -> do
-					removeIngredients' (S.singleton (CI.mk c))
-					possibilities <- checkSpells (const True) <$> gets player
-					case possibilities of
-						[] -> do
-							showMessage "Failed to create new spell: You have no spell ingredients swallowed."
-							cont
-						[s] -> do
-							addnewspell c s
-							cont
-						_ -> promptknownspell cont c
-				_ -> promptingredient cont
+		if null swallowed 
+			then noingredients cont
+			else prompt ("Pick the new spell's ingredient: [" ++ swallowed ++ "]") $ \i ->
+				case i of
+					(EventCharacter c) | (CI.mk c `elem` map CI.mk swallowed) -> do
+						removeIngredients' (S.singleton (CI.mk c))
+						possibilities <- checkSpells (const True) <$> gets player
+						case possibilities of
+							[] -> noingredients cont
+							[s] -> do
+								addnewspell c s
+								cont
+							_ -> promptknownspell cont c
+					_ -> promptingredient cont
+	
+	noingredients cont = do
+		showMessage "Failed to create new spell: You have no spell ingredients swallowed."
+		cont
 
 	promptknownspell cont ingredient = do
 		let retry = promptknownspell cont ingredient
