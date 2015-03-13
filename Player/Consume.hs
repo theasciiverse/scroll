@@ -12,7 +12,6 @@ import World
 import Spell
 import Rand
 import Player
-import Poison
 import Time
 
 isEdible :: Char -> Bool
@@ -38,12 +37,14 @@ playerConsume cont = handle
 	handle ',' = powerup cont
 	handle '\'' = powerup cont
 	handle c | isPunctuation c || isSymbol c = cont
-	handle c | isEdible c = case M.lookup (CI.mk c) poisons of
-		Just poison -> do
-			immediateConsume
-			poison c cont
-		Nothing -> do
-			swallowIngredient c cont
+	handle c | isEdible c = do
+		m <- gets poisons
+		case M.lookup (CI.mk c) m of
+			Just poison -> do
+				immediateConsume
+				poison c cont
+			Nothing -> do
+				swallowIngredient c cont
 	handle _ = do
 		modifyPlayer $ \p -> p { playerSwallowing = Nothing }
 		cont

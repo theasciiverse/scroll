@@ -10,6 +10,7 @@ import Data.Default
 import Data.Tuple
 import Data.Set (Set)
 import qualified Data.Set as S
+import qualified Data.Map as M
 import Data.CaseInsensitive (CI)
 import UI.NCurses (Event)
 import System.Random (StdGen)
@@ -32,20 +33,13 @@ data S = S
 	, helpShown :: Bool
 	, messages :: [String]
 	, spells :: Set Spell
+	, poisons :: M.Map (CI Char) PoisonEffect
 	, windows :: [Window]
 	}
 
 data Window = Window Pos [String]
 
 data Rand = Rand StdGen | DefRand StdGen | NoRand
-
-data Peruser = Peruser
-	{ peruseSpeed :: Int -- ^ lower is faster
-	, peruseCountDown :: Int -- ^ next scroll at 0
-	}
-
-instance Default Peruser where
-	def = Peruser 5 10 -- 10 gives extra time before first at start of game
 
 data Side = CurrentSide | FlipSide | InSide
 	deriving (Eq)
@@ -63,6 +57,14 @@ data View = View
 type Pos = (Int, Int) -- x, y (from upper left corner)
 
 type Offset = (Int -> Int, Int -> Int)
+
+data Peruser = Peruser
+	{ peruseSpeed :: Int -- ^ lower is faster
+	, peruseCountDown :: Int -- ^ next scroll at 0
+	}
+
+instance Default Peruser where
+	def = Peruser 5 10 -- 10 gives extra time before first at start of game
 
 data Player = Player
 	{ playerHead :: Pos
@@ -114,6 +116,8 @@ directionOffset DRight = (succ, id)
 directionOffset DUp = (id, pred)
 directionOffset DDown = (id, succ)
 directionOffset DDive = (id, id)
+
+type PoisonEffect = Char -> M NextStep -> M NextStep
 
 data Spell = Spell
 	{ spellName :: SpellName

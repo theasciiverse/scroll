@@ -12,6 +12,7 @@ import Level
 import Level.Border
 import Player
 import Spell
+import Poison
 
 -- Creates a new game world from the specified level content.
 makeWorld :: Level -> Integer -> Rand -> ST RealWorld S
@@ -31,6 +32,7 @@ makeWorld ls screenheight r = do
 		, helpShown = False
 		, messages = []
 		, spells = allSpells
+		, poisons = allPoisons
 		, windows = []
 		}
 	execStateT startingPosition s

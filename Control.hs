@@ -40,9 +40,6 @@ ignore = next mainLoop
 continue :: M NextStep
 continue = runPeruser =<< next mainLoop
 
-background :: M NextStep -> M NextStep
-background job = fork job continue
-
 wait :: M NextStep
 wait = continue
 

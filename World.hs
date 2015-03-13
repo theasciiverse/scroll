@@ -27,6 +27,15 @@ writeFlipSide = writeS withFlipSide
 readWorld :: Pos -> M Char
 readWorld = readS withWorld
 
+-- Checks bounds.
+readWorldSafe :: Pos -> M (Maybe Char)
+readWorldSafe pos@(x,y) = do
+	maxy <- worldHeight
+	maxx <- worldWidth
+	if x >= maxx || y >= maxy || x < 0 || y < 0
+		then return Nothing
+		else Just <$> readWorld pos
+
 readFlipSide :: Pos -> M Char
 readFlipSide = readS withFlipSide
 

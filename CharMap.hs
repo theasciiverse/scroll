@@ -53,6 +53,7 @@ charSet = S.fromList $ concat
 	-- poisons
 	, poison 'm' PoisonMold
 	, poison 's' PoisonStunner
+	, poison 'f' PoisonFungus
 	]
   where
 	use c u = [(c, u)]
