@@ -16,8 +16,10 @@ import Spell
 import CharMap
 import Poison
 import Help
+import View
 
 mainLoop :: Step
+mainLoop (EventCharacter '\t') = forceRedraw
 mainLoop (EventCharacter c) = case M.lookup c charMap of
 	Just (CharControl (Movement d)) -> move d
 	Just (CharControl Inventory) -> inventory
@@ -122,3 +124,9 @@ escapedScroll :: M NextStep
 escapedScroll = do
 	showMessage "You escaped the scroll! You win!"
 	next $ const endThread
+
+forceRedraw :: M NextStep
+forceRedraw = do
+	view <- lift . mkView =<< get
+	let view' = view { viewForceRedraw = True }
+	return $ NextStep view' (Just mainLoop)
