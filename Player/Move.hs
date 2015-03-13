@@ -39,7 +39,8 @@ checkedMove dir = do
 	let oldpos@(oldx, oldy) = playerHead p
 	let newpos = (fx oldx, fy oldy)
 	case playerBody p of
-		(s:_) | segmentPos s == newpos -> backTrack p newpos
+		(s:_) | segmentPos s == newpos && segmentSide s == CurrentSide ->
+			backTrack p newpos
 		_ -> go p oldpos newpos =<< checkTailFull
   where
 	(fx, fy) = directionOffset dir
@@ -117,7 +118,7 @@ tryPushChar recur c pos@(x, y) dir maxx maxy
 -- away from it, without getting stuck on that it contained.
 backTrack :: Player -> Pos -> M MoveResult
 backTrack p newpos = case playerBody p of
-	(s:rest) | segmentPos s == newpos -> do
+	(s:rest) | segmentPos s == newpos && segmentSide s == CurrentSide -> do
 		let p' = p
 			{ playerHead = newpos
 			, playerSwallowing = 
