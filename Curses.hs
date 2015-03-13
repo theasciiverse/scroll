@@ -87,7 +87,9 @@ drawWindow ymax xmax (Window (x,y) l) =
 			let yp = yI+fromIntegral n
 			when (yp < ymax) $ do
 				moveCursor yp xI
-				drawString (l !! n)
+				drawString $ trim (l !! n)
+  where
+	trim = take (xmax - x - 1)
 
 displayView :: View -> Palette -> Maybe Integer -> ViewOffset -> Curses (Maybe Event, ViewOffset)
 displayView view palette timeoutms oldoffset = loop 
