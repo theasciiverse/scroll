@@ -78,11 +78,9 @@ checkedMove dir = do
 	
 	push p c oldpos newpos maxx maxy = do
 		pushed <- fst <$> tryPushChar False c newpos dir maxx maxy
-		if pushed
-			then do
-				showMessage $ "You shove the " ++ unicodeCharDesc c ++ "!"
-				return $ SuccessfulBacktrack
-			else consume p c oldpos newpos
+		when pushed $
+			showMessage $ "You shove the " ++ unicodeCharDesc c ++ "!"
+		consume p (if pushed then ' ' else c) oldpos newpos
 
 tryPushChar :: Bool -> Char -> Pos -> Direction -> Int -> Int -> M (Bool, Char)
 tryPushChar recur c pos@(x, y) dir maxx maxy
