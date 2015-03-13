@@ -33,15 +33,16 @@ paint palette selectcolor a = do
 	setColor defaultColorID
 	return r
 
-type MaxPos = Pos
-
 -- Checks window bounds.
-putGlyph :: MaxPos -> Pos -> Glyph -> Update ()
-putGlyph (xmax, ymax) (x,y) g
-	| x < xmax && x > 0 && y < ymax && y > 0 = do
-		moveCursor (fromIntegral y) (fromIntegral x)
+putGlyph :: ViewOffset -> MaxPos -> Pos -> Glyph -> Update ()
+putGlyph (xoff, yoff) (xmax, ymax) (x,y) g
+	| x' < xmax && x' > 0 && y' < ymax && y' > 0 = do
+		moveCursor (fromIntegral y') (fromIntegral x')
 		drawLineH (Just g) 1
 	| otherwise = return ()
+  where
+	x' = x + xoff
+	y' = y + yoff
 
 headGlyph :: Glyph
 headGlyph = bodyGlyph '@'
@@ -57,24 +58,24 @@ stomachColor s
 	| segmentInvoked s = invokedColor
 	| otherwise = swallowedColor
 
-drawPlayer :: MaxPos -> Palette -> Player -> Update ()
-drawPlayer maxpos palette p = do
+drawPlayer :: ViewOffset -> MaxPos -> Palette -> Player -> Update ()
+drawPlayer offset maxpos palette p = do
 	-- draw the body from the last segment to first, since
 	-- segments sometimes sit on top of other segments.
 	forM_ (reverse (playerBody p)) $
-		drawSegment maxpos palette
+		drawSegment offset maxpos palette
 
 	-- draw head last so the cursor is over it
-	putGlyph maxpos (playerHead p) headGlyph
+	putGlyph offset maxpos (playerHead p) headGlyph
 
-drawSegment :: MaxPos -> Palette -> Segment -> Update ()
-drawSegment maxpos palette s
+drawSegment :: ViewOffset -> MaxPos -> Palette -> Segment -> Update ()
+drawSegment offset maxpos palette s
 	| segmentSide s == CurrentSide =
 		case segmentSwallowed s of
-			Nothing -> putGlyph maxpos (segmentPos s) $ bodyGlyph $
+			Nothing -> putGlyph offset maxpos (segmentPos s) $ bodyGlyph $
 				bodyChar $ segmentDirection s
 			Just c -> paint palette (stomachColor s) $
-				putGlyph maxpos (segmentPos s) $ swallowedGlyph c
+				putGlyph offset maxpos (segmentPos s) $ swallowedGlyph c
 	| otherwise = return ()
 
 drawWindow :: Integer -> Int -> Window -> Update ()
@@ -88,14 +89,18 @@ drawWindow ymax xmax (Window (x,y) l) =
 				moveCursor yp xI
 				drawString (l !! n)
 
-displayView :: View -> Palette -> Maybe Integer -> Curses (Maybe Event)
-displayView view palette timeoutms = loop (viewVisible view) 0 0
+displayView :: View -> Palette -> Maybe Integer -> ViewOffset -> Curses (Maybe Event, ViewOffset)
+displayView view palette timeoutms oldoffset = loop 
   where
-	loop yv xdelta ydelta = do
+	yv = viewVisible view
+	loop = do
 		w <- defaultWindow
 		(ymaxI, xmaxI) <- screenSize
 		let ymax = fromIntegral ymaxI
 		let xmax = fromIntegral xmaxI
+
+		let maxpos = (xmax, ymax)
+		let newoffset@(xdelta, ydelta) = adjustOffset view oldoffset maxpos
 
 		let (ytrimmer, yoff) = viewPort ydelta ymax (V.length yv)
 		let yvtrimmed = ytrimmer yv
@@ -118,15 +123,14 @@ displayView view palette timeoutms = loop (viewVisible view) 0 0
 						moveCursor yI xoffI
 						drawString cs
 
-			drawPlayer (xmax, ymax) palette (viewPlayer view)
+			drawPlayer newoffset maxpos palette (viewPlayer view)
 			mapM_ (drawWindow ymaxI xmax) (viewWindows view)
 		render
 
-		let again = loop yv xdelta ydelta
 		mev <- getEvent w timeoutms
 		case mev of
-			Just (EventMouse _ _) -> again
-			Just (EventUnknown _) -> again
-			Just EventResized -> again
-			Just ev -> return (Just ev)
-			Nothing -> return Nothing
+			Just (EventMouse _ _) -> loop
+			Just (EventUnknown _) -> loop
+			Just EventResized -> loop
+			Just ev -> return (Just ev, newoffset)
+			Nothing -> return (Nothing, newoffset)

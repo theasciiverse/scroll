@@ -65,7 +65,8 @@ data Peruser = Peruser
 	}
 
 instance Default Peruser where
-	def = Peruser 5 10 -- 10 gives extra time before first at start of game
+	-- def = Peruser 5 10 -- 10 gives extra time before first at start of game
+	def = Peruser 5 100000000
 
 data Player = Player
 	{ playerHead :: Pos

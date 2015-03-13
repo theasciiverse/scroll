@@ -7,6 +7,7 @@ import Data.Maybe
 import Types
 import Setup
 import Control
+import View
 import Curses
 import Level
 import Rand
@@ -58,14 +59,14 @@ setup opts = do
 		else inCurses $ \palette -> do
 			(ymax, _) <- screenSize
 			s <- liftIO $ stToIO $ makeWorld level ymax rand
-			run s mainLoop EventResized palette timeoutms
+			run s mainLoop EventResized palette timeoutms initialViewOffset
 	maybe (return ()) putStrLn finalmsg
 
-run :: S -> Step -> Event -> Palette -> Maybe Integer -> Curses (Maybe String)
-run s step input palette timeoutms = do
+run :: S -> Step -> Event -> Palette -> Maybe Integer -> ViewOffset -> Curses (Maybe String)
+run s step input palette timeoutms offset = do
 	(NextStep view n, s') <- liftIO $ stToIO $ flip runStateT s $
 		step input
-	mevent <- displayView view palette timeoutms
+	(mevent, offset') <- displayView view palette timeoutms offset
 	case mevent of
 		Nothing -> return $ Just $ "Quitting due to " ++ show (fromMaybe 0 timeoutms `div` 1000) ++ " second idleness timeout"
-		Just event -> maybe (return Nothing) (\a' -> run s' a' event palette timeoutms) n
+		Just event -> maybe (return Nothing) (\a' -> run s' a' event palette timeoutms offset') n
