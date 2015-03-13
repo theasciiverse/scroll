@@ -81,7 +81,7 @@ vomit cont = do
 		when (playerLen p > roll) $ do
 			modifyPlayer $ \pl -> pl
 				{ playerLen = playerLen pl - 1
-				, playerBody = drop 1 (playerBody pl)
+				, playerBody = reverse (drop 1 (reverse (playerBody pl)))
 				}
 			showMessage "You feel queasy after vomiting up those letters.. You lose a tail segment."
 	cont
