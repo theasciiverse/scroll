@@ -20,7 +20,7 @@ formatLevel f = go 0 [] []
 	go :: Int -> [String] -> [String] -> Int -> Stream -> [String]
 	go _ currline ls _ [] = f (unwords currline:ls)
 	go _ currline ls 0 _ = f (unwords currline:ls)
-	go currwidth currline ls n (ParaBreak:ws) = go 0 [] (unwords currline:ls) (n-1) ws
+	go _ currline ls n (ParaBreak:ws) = go 0 [] (unwords currline:ls) (n-1) ws
 	go currwidth currline ls n (c@(Chunk w):ws)
 		| newwidth > targetwidth = go 0 [] (unwords currline:ls) (n-1) (c:ws)
 		| otherwise = go newwidth (w:currline) ls n ws
