@@ -32,17 +32,23 @@ allSpells :: S.Set Spell
 allSpells = S.fromList
 	[ spell SpellWhiteout "Whiteout" (++ " will clear the way ahead") whiteOut
 	, spell SpellGenocide "Genocide Letter" (\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) genocide
-	, spell SpellDream "Dream" (++ " lulls you away into dreamland" ) dream
-	, spell SpellBerzerk "Berzerk" (++ " makes you mad and strong") berzerk
-	, spell SpellReverse "Reverse" (++ "turns back to front") reversePlayer
 	, spell SpellWish "Wish" (++ " will give you any letter you wish" ) wish
-	] `S.union` startingSpells
+	] `S.union` startingSpells `S.union` maybeStartingSpells
 
--- All spells that the player starts off knowning.
+-- Spells that the player starts off knowing. Both needed to get
+-- through the tutorial.
 startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ spell SpellVomit "Vomit" (++ " helps when you've swallowed too many letters") vomit
 	, spell SpellNew "New" (++ "is a way to change what magic letters do") new
+	]
+
+-- Spells that the player may start off knowing. (Less powerful.)
+maybeStartingSpells :: S.Set Spell
+maybeStartingSpells = S.fromList
+	[ spell SpellDream "Dream" (++ " lulls you away into dreamland" ) dream  
+	, spell SpellReverse "Reverse" (++ "turns back to front") reversePlayer
+	, spell SpellBerzerk "Berzerk" (++ " makes you mad and strong") berzerk
 	]
 
 invokeString :: String -> String

@@ -3,6 +3,7 @@ module Setup where
 import Control.Monad.ST
 import Control.Monad.State.Strict
 import qualified Data.Vector as V
+import qualified Data.Set as S
 import Data.Vector ((!))
 import Control.Applicative
 import Data.Default
@@ -13,6 +14,7 @@ import Level.Border
 import Player
 import Spell
 import Poison
+import Rand
 
 -- Creates a new game world from the specified level content.
 makeWorld :: Level -> Integer -> Rand -> ST RealWorld S
@@ -24,7 +26,7 @@ makeWorld ls screenheight r = do
 	let s = S
 		{ world = front
 		, flipSide = back
-		, player = def { playerSpells = startingSpells }
+		, player = def { playerSpells = startingspells }
 		, bottomBuffer = (frontbuf, backbuf)
 		, topBuffer = 0
 		, peruser = def
@@ -53,3 +55,6 @@ makeWorld ls screenheight r = do
 			<$> V.thaw w'
 			<*> V.thaw b
 
+	startingspells = flip S.insert startingSpells $
+		optspells !! fst (randomR (0, length optspells - 1) (randGen r))
+	optspells = S.toList maybeStartingSpells

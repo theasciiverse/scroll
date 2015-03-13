@@ -2,6 +2,7 @@ module Rand (
 	getRand,
 	withStdGen,
 	randM,
+	randGen,
 	random,
 	randomR,
 	randFrom,
@@ -25,13 +26,18 @@ withStdGen NoRand d _ = d
 withStdGen (Rand r) _ f = f r
 withStdGen (DefRand r) _ f = f r
 
+randGen :: Rand -> StdGen
+randGen = fst . randGen'
+
+randGen' :: Rand -> (StdGen, StdGen -> Rand)
+randGen' (Rand v) = (v, Rand)
+randGen' (DefRand v) = (v, DefRand)
+randGen' NoRand = (mkStdGen 0, \_ -> NoRand)
+
 randM :: (StdGen -> (v, StdGen)) -> M v
 randM f = do
 	r <- gets randSource
-	let (g, mk) = case r of
-		Rand v -> (v, Rand)
-		DefRand v -> (v, DefRand)
-		NoRand -> (mkStdGen 0, \_ -> NoRand)
+	let (g, mk) = randGen' r
 	let (v, g') = f g
 	modify $ \s -> s { randSource = mk g' }
 	return v
