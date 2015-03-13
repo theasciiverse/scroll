@@ -33,6 +33,7 @@ allSpells = S.fromList
 	, spell SpellGenocide "Genocide Letter" (\i -> "Use " ++ i ++ " with care, it wipes the scroll bare!" ) genocide
 	, spell SpellDream "Dream" (++ " lulls you away into dreamland" ) dream
 	, spell SpellBerzerk "Berzerk" (++ " makes you mad and strong") berzerk
+	, spell SpellReverse "Reverse" (++ "turns back to front") reversePlayer
 	] `S.union` startingSpells
 
 -- All spells that the player starts off knowning.
@@ -40,7 +41,6 @@ startingSpells :: S.Set Spell
 startingSpells = S.fromList
 	[ spell SpellVomit "Vomit" (++ " helps when you've swallowed too many letters") vomit
 	, spell SpellNew "New" (++ "is a way to change what magic letters do") new
-	, spell SpellReverse "Reverse" (++ "turns back to front") reversePlayer
 	]
 
 invokeString :: String -> String
@@ -120,7 +120,6 @@ new = promptingredient
 whiteOut :: SpellAction
 whiteOut cont = do
 	p <- gets player
-	modifyPlayer $ removeSwallowing (const True)
 	writeWorld (playerHead p) ' '
 	case playerBody p of
 		(s:_) | segmentDirection s /= DDive ->
@@ -152,13 +151,17 @@ whiteOut cont = do
 		<$> mapM (effect . (`offsetPos` pos)) (zip offs offs)
 	offs = [succ, pred, id]
 
-	effect pos = do
-		c <- readWorld pos
-		if isBoundry c
+	effect pos@(_x,y) = do
+		maxy <- worldHeight
+		if y >= maxy
 			then return False
 			else do
-				writeWorld pos ' '
-				return True
+				c <- readWorld pos
+				if isBoundry c || y >= maxy
+					then return False
+					else do
+						writeWorld pos ' '
+						return True
 
 genocide :: SpellAction
 genocide = promptletter
