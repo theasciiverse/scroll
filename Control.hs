@@ -17,6 +17,7 @@ import CharMap
 import Poison
 import Help
 import View
+import Curses
 
 mainLoop :: Step
 mainLoop (EventCharacter '\t') = forceRedraw
@@ -29,11 +30,7 @@ mainLoop (EventCharacter c) = case M.lookup c charMap of
 	Just (IngredientFor _ _) -> invokeSwallowed c
 	Just (Poison _) -> ignore
 	Nothing -> invokeSwallowed c
-mainLoop (EventSpecialKey KeyLeftArrow) = move DLeft
-mainLoop (EventSpecialKey KeyDownArrow) = move DDown
-mainLoop (EventSpecialKey KeyUpArrow) = move DUp
-mainLoop (EventSpecialKey KeyRightArrow) = move DRight
-mainLoop _ = ignore
+mainLoop e = maybe ignore move (arrowDirection e)
 
 -- Does not step time
 ignore :: M NextStep

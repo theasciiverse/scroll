@@ -136,3 +136,11 @@ displayView view palette timeoutms oldoffset = loop
 			Just EventResized -> loop
 			Just ev -> return (Just ev, newoffset)
 			Nothing -> return (Nothing, newoffset)
+
+arrowDirection :: Event -> Maybe Direction
+arrowDirection (EventSpecialKey KeyLeftArrow) = Just DLeft
+arrowDirection (EventSpecialKey KeyDownArrow) = Just DDown
+arrowDirection (EventSpecialKey KeyUpArrow) = Just DUp
+arrowDirection (EventSpecialKey KeyRightArrow) = Just DRight
+arrowDirection (EventSpecialKey KeyEnter) = Just DDive
+arrowDirection _ = Nothing

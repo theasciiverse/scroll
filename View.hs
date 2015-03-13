@@ -8,10 +8,13 @@ import Types
 
 mkView :: S -> ST RealWorld View
 mkView s = View
-	<$> (V.mapM V.freeze =<< V.freeze (world s))
+	<$> freezeWorld (world s)
 	<*> pure (player s)
 	<*> pure (windows s)
 	<*> pure False
+
+freezeWorld :: World -> ST RealWorld (V.Vector (V.Vector Char))
+freezeWorld w = V.mapM V.freeze =<< V.freeze w
 
 -- (x, y) offset to use for viewport
 type ViewOffset = (ViewDelta, ViewDelta)
