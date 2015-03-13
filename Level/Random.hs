@@ -1,7 +1,6 @@
 module Level.Random where
 
 import System.Random
-import Data.Char
 
 import Types
 import Rand
@@ -12,7 +11,7 @@ type Stream = [Word]
 targetwidth :: Int
 targetwidth = 70
 
--- formatLevel :: forall a. ([a] -> [a]) -> Int -> Stream -> Level
+formatLevel :: ([String] -> [String]) -> Int -> Stream -> Level
 formatLevel f = go 0 [] [] 
   where
 	go :: Int -> [String] -> [String] -> Int -> Stream -> [String]

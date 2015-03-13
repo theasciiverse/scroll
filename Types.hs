@@ -184,3 +184,8 @@ instance Positioned Player where
 instance Positioned Segment where
 	getPos = segmentPos
 	offsetPos f s = s { segmentPos = offsetPos f (segmentPos s) }
+
+data Difficulty
+	= Easy
+	| Medium
+	| Hard

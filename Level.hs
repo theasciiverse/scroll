@@ -1,9 +1,5 @@
 module Level where
 
-import Level.Tutorial
-import Level.Border
-import Types
-
 import qualified Data.Vector as V
 import Data.Vector ((!))
 import qualified Data.Map as M
@@ -11,14 +7,33 @@ import Data.List
 import Data.Char
 import Data.Function
 
+import Types
+import Level.Border
+import Level.Padding
+import qualified Level.Tutorial
+import qualified Level.Coleridge
+import qualified Level.Beowulf
+import qualified Level.Joyce
+
+levelFor :: Difficulty -> Rand -> (Level, Level)
+levelFor d r = case d of
+	Easy -> (tutorial, coleridge)
+	Medium -> (coleridge, beowulf (length coleridge))
+	Hard -> (beowulf 1000, joyce 1000)
+  where
+	tutorial = Level.Tutorial.level
+	coleridge = Level.Coleridge.level r
+	beowulf = Level.Beowulf.level r
+	joyce = Level.Joyce.level r
+
 -- back is cut or padded to be same length as front
-levelVectors :: Level -> (V.Vector (V.Vector Char), V.Vector (V.Vector Char))
-levelVectors front = (frontv, backv)
+levelVectors :: (Level, Level) -> (V.Vector (V.Vector Char), V.Vector (V.Vector Char))
+levelVectors (front, back) = (frontv, backv)
   where
 	frontv = addBorder front
 	len = V.length frontv
 
-	backpadded = take len $ helpLevel ++ concat (cycle helpLevelPadding)
+	backpadded = take len $ back ++ concat (cycle levelPadding)
 	backv = padmore $ addBorder backpadded
 
 	-- Adding border may result in back being shorter than front

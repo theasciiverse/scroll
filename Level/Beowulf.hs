@@ -7,7 +7,8 @@ import Types
 import Rand
 import Level.Random
 
-level minheight r = map trim $ formatLevel id minheight $
+level :: Rand -> Int -> Level
+level r minheight = map trim $ formatLevel id minheight $
 	addFeatures (zip stream features)
   where
 	stream = concatMap words $
@@ -33,7 +34,7 @@ addpunct :: String -> String
 addpunct [] = []
 addpunct l = case reverse l of
 	(c:_) | isPunctuation c -> l ++ "\n"
-	otherwise -> l ++ " -- \n"
+	_ -> l ++ " -- \n"
 
 reverseBeowulf :: [String]
 reverseBeowulf = map (unwords . reverse . words) $ map (addpunct . trim) $ lines $ map (\c -> if c == '↓' then '\n' else c) $ "↓\

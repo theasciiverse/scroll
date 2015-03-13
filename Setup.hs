@@ -17,8 +17,8 @@ import Poison
 import Rand
 
 -- Creates a new game world from the specified level content.
-makeWorld :: Level -> Integer -> Rand -> ST RealWorld S
-makeWorld ls screenheight r = do
+makeWorld :: (Level, Level) -> Integer -> Rand -> ST RealWorld S
+makeWorld (frontl, backl) screenheight r = do
 	(front, frontbuf) <- setup frontv
 	(back, backbuf) <- setup backv
 	addCap front
@@ -39,7 +39,7 @@ makeWorld ls screenheight r = do
 		}
 	execStateT startingPosition s
   where
-	(frontv, backv) = levelVectors ls
+	(frontv, backv) = levelVectors (frontl, backl)
 
 	-- 2 for each end of scroll
 	scrollsize = fromIntegral $ screenheight - 4

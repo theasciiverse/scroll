@@ -10,8 +10,8 @@ import Types
 import Rand
 import Level.Random
 
-level :: Int -> Rand -> Level
-level minheight r = map trim $ reverse $ formatLevel reverse minheight $
+level :: Rand -> Int -> Level
+level r minheight = map trim $ reverse $ formatLevel reverse minheight $
 	addFeatures (zip stream (featureStream r))
   where
 	stream = withStdGen r (reversedOriginal ulysses)
@@ -30,7 +30,7 @@ reversedOriginal j = reverse $ words $ T.unpack $
 		`T.append` conclusion j
 
 infiniteStreamOfReverseConciousness :: Joyce -> StdGen -> Stream
-infiniteStreamOfReverseConciousness j g = end ++ concat (stream g)
+infiniteStreamOfReverseConciousness j r = end ++ concat (stream r)
   where
 	stream g = 
 		let (n, g') = randomR range g

@@ -9,11 +9,10 @@ import Setup
 import Control
 import View
 import Curses
-import Level
 import Rand
 import Unicode
+import Level
 import qualified Level.File
-import qualified Level.Coleridge
 
 data Opts = Opts
 	{ fileOpt :: Maybe FilePath
@@ -51,10 +50,10 @@ setup opts = do
 	primeUnicodeTable
 	rand <- initRand (randOpt opts)
 	level <- case fileOpt opts of
-		Nothing -> return $ Level.Coleridge.level rand
+		Nothing -> return $ levelFor Easy rand
 		Just f -> Level.File.level rand f
 	let timeoutms = (* 1000) . read <$> timeoutOpt opts
-	finalmsg <- if emptyLevel level
+	finalmsg <- if emptyLevel (fst level)
 		then return (Just "Game Over")
 		else inCurses $ \palette -> do
 			(ymax, _) <- screenSize
