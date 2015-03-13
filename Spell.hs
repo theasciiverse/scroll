@@ -143,6 +143,7 @@ whiteOut :: SpellAction
 whiteOut cont = do
 	p <- gets player
 	writeWorld (playerHead p) ' '
+	modifyPlayer $ removeSwallowing (const True)
 	case playerBody p of
 		(s:_) | segmentDirection s /= DDive ->
 			showeffect (\n -> "You cast Whiteout forward " ++ show n ++ " spaces") 
