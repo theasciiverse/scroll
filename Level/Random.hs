@@ -12,12 +12,12 @@ type Stream = [Word]
 targetwidth :: Int
 targetwidth = 70
 
-formatLevel :: Int -> Stream -> Level
-formatLevel = go 0 [] [] 
+-- formatLevel :: forall a. ([a] -> [a]) -> Int -> Stream -> Level
+formatLevel f = go 0 [] [] 
   where
 	go :: Int -> [String] -> [String] -> Int -> Stream -> [String]
-	go _ currline ls _ [] = reverse (unwords currline:ls)
-	go _ currline ls 0 _ = reverse (unwords currline:ls)
+	go _ currline ls _ [] = f (unwords currline:ls)
+	go _ currline ls 0 _ = f (unwords currline:ls)
 	go currwidth currline ls n (w:ws)
 		| w == "\n" = go 0 [] (unwords currline:ls) (n-1) ws
 		| newwidth > targetwidth = go 0 [] (unwords currline:ls) (n-1) (w:ws)

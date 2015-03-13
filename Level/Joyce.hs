@@ -11,7 +11,7 @@ import Rand
 import Level.Random
 
 level :: Int -> Rand -> Level
-level minheight r = map trim $ reverse $ formatLevel minheight $
+level minheight r = map trim $ reverse $ formatLevel reverse minheight $
 	addFeatures (zip stream (featureStream r))
   where
 	stream = withStdGen r (reversedOriginal ulysses)
