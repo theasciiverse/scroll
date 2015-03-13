@@ -118,7 +118,7 @@ levelSelectScreen :: [([String], Difficulty)]
 levelSelectScreen = flip zip [Easy, Easy, Medium, Hard] $
 	map (map (replicate 20 ' ' ++))
 	-- note: all lines must be equal length!
-	[ [ "   Press D to dive into Scroll   "
+	[ [ "  Press [d] to dive into Scroll  "
 	  ]
 	, [ "    __________________________   "
 	  , "  =(__________________________)= "

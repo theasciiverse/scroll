@@ -15,6 +15,7 @@ Extra-Source-Files:
   TODO
   Makefile
   doc/scroll-roguelike-game-idea
+  .gitignore
 
 Executable scroll
   Main-Is: Main.hs
