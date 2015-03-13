@@ -49,7 +49,6 @@ playerConsume cont = handle
 	handle c | isEdible c = case M.lookup (CI.mk c) poisons of
 		Just poison -> do
 			immediateConsume
-			modifyPlayer $ \p -> p { playerSwallowing = Nothing }
 			poison c cont
 		Nothing -> do
 			swallowIngredient c cont
@@ -59,6 +58,7 @@ playerConsume cont = handle
 
 immediateConsume :: M ()
 immediateConsume = do
+	modifyPlayer $ \p -> p { playerSwallowing = Nothing }
 	p <- gets player
 	writeWorld (playerHead p) ' '
 
@@ -66,6 +66,6 @@ swallowIngredient :: Char -> M NextStep -> M NextStep
 swallowIngredient c cont = do
 	p <- gets player
 	unless (spellCaster p) $
-		showMessage $ "Swallowed " ++ unicodeCharDesc c
+		showMessage $ "Swallowing " ++ unicodeCharDesc c
 	modifyPlayer $ \_ -> p { playerSwallowing = Just c }
 	cont
