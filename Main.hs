@@ -50,7 +50,7 @@ setup opts = do
 	primeUnicodeTable
 	rand <- initRand (randOpt opts)
 	level <- case fileOpt opts of
-		Nothing -> return $ levelFor Easy rand
+		Nothing -> return $ levelFor Medium rand
 		Just f -> Level.File.level rand f
 	let timeoutms = (* 1000) . read <$> timeoutOpt opts
 	finalmsg <- if emptyLevel (fst level)

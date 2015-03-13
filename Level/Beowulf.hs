@@ -22,7 +22,7 @@ level r minheight = map trim $ formatLevel id minheight $
 trim :: String -> String
 trim = reverse . dropWhile isSpace . reverse
 
-infiniteStream :: [String] -> StdGen -> Stream
+infiniteStream :: [String] -> StdGen -> [String]
 infiniteStream l = concat . stream
   where
 	stream g =

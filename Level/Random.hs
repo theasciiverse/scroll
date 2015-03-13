@@ -5,8 +5,11 @@ import System.Random
 import Types
 import Rand
 
-type Word = String
-type Stream = [Word]
+data Chunk
+	= Chunk String
+	| ParaBreak
+
+type Stream = [Chunk]
 
 targetwidth :: Int
 targetwidth = 70
@@ -17,9 +20,9 @@ formatLevel f = go 0 [] []
 	go :: Int -> [String] -> [String] -> Int -> Stream -> [String]
 	go _ currline ls _ [] = f (unwords currline:ls)
 	go _ currline ls 0 _ = f (unwords currline:ls)
-	go currwidth currline ls n (w:ws)
-		| w == "\n" = go 0 [] (unwords currline:ls) (n-1) ws
-		| newwidth > targetwidth = go 0 [] (unwords currline:ls) (n-1) (w:ws)
+	go currwidth currline ls n (ParaBreak:ws) = go 0 [] (unwords currline:ls) (n-1) ws
+	go currwidth currline ls n (c@(Chunk w):ws)
+		| newwidth > targetwidth = go 0 [] (unwords currline:ls) (n-1) (c:ws)
 		| otherwise = go newwidth (w:currline) ls n ws
 		where
 			newwidth = currwidth + length w + 1
@@ -50,13 +53,13 @@ instance Random Feature where
 featureStream :: Rand -> [Feature]
 featureStream r = withStdGen r (repeat NoFeature) randoms
 
-addFeatures :: [(Word, Feature)] -> Stream
+addFeatures :: [(String, Feature)] -> Stream
 addFeatures [] = []
 addFeatures ((w, f):rest) = case f of
-	NoFeature -> w : addFeatures rest
-	ElipsesFeature -> ".." : cont
-	NewParaFeature n -> ('\n' : replicate n ' ') : cont
-	EOLFeature -> "\n" : cont
-	CorridorFeature n -> replicate n ' ' : cont
+	NoFeature -> Chunk w : addFeatures rest
+	ElipsesFeature -> Chunk ".." : cont
+	NewParaFeature n -> ParaBreak : Chunk (replicate n ' ') : cont
+	EOLFeature -> ParaBreak : cont
+	CorridorFeature n -> Chunk (replicate n ' ') : cont
   where
 	cont = addFeatures ((w, NoFeature):rest)

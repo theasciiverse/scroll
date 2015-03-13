@@ -24,12 +24,12 @@ data Joyce = Ulysses
 	, connectingWord :: T.Text -- typically " and "
 	}
 
-reversedOriginal :: Joyce -> Stream
+reversedOriginal :: Joyce -> [String]
 reversedOriginal j = reverse $ words $ T.unpack $ 
 	T.intercalate (connectingWord j) (chunksOfConciousness j)
 		`T.append` conclusion j
 
-infiniteStreamOfReverseConciousness :: Joyce -> StdGen -> Stream
+infiniteStreamOfReverseConciousness :: Joyce -> StdGen -> [String]
 infiniteStreamOfReverseConciousness j r = end ++ concat (stream r)
   where
 	stream g = 
