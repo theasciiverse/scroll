@@ -80,7 +80,14 @@ move d = go =<< checkedMove =<< supportStaggaring d
 	go (SuccessfulMove a) = a continue
 	go SuccessfulBacktrack = continue
 	go TooFullToMove = do
-		showMessage $ "You've swallowed some letters, and cannot drag them along."
+		n <- length . mapMaybe segmentSwallowed . playerBody <$> gets player
+		showMessage $ concat
+			[ "You've swallowed "
+			, if n > 1 then "some letters" else "a letter"
+			, ", and cannot drag "
+			, if n > 1 then "them" else "it"
+			, " along."
+			]
 		ignore
 
 invokeSwallowed :: Char -> M NextStep

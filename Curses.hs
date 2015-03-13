@@ -23,7 +23,7 @@ data Palette = Palette
 
 assignColors :: Curses Palette
 assignColors = Palette
-	<$> newColorID ColorMagenta ColorBlack 1
+	<$> newColorID ColorYellow ColorBlack 1
 	<*> newColorID ColorGreen ColorBlack 2
 
 paint :: Palette -> (Palette -> ColorID) -> Update a -> Update a
@@ -57,7 +57,7 @@ drawPlayer :: Palette -> Player -> Update ()
 drawPlayer palette p = do
 	-- draw the body from the last segment to first, since
 	-- segments sometimes sit on top of other segments.
-	forM_ (reverse $ playerBody p) $
+	forM_ (reverse (playerBody p)) $
 		drawSegment palette
 
 	-- draw head last so the cursor is over it
