@@ -6,6 +6,10 @@ import Types
 
 import qualified Data.Vector as V
 import Data.Vector ((!))
+import qualified Data.Map as M
+import Data.List
+import Data.Char
+import Data.Function
 
 -- back is cut or padded to be same length as front
 levelVectors :: Level -> (V.Vector (V.Vector Char), V.Vector (V.Vector Char))
@@ -35,3 +39,9 @@ levelVectors front = (frontv, backv)
 emptyLevel :: Level -> Bool
 emptyLevel [] = True
 emptyLevel ls = all null ls
+
+-- Resulting list is sorted with rarest letters first.
+calcLetterFrequencies :: String -> [(Char, Integer)]
+calcLetterFrequencies = sortBy (compare `on` snd) . M.toList . count . filter isAlpha
+  where
+	count = foldl' (\m c -> M.insertWith (+) (toLower c) 1 m) M.empty 
