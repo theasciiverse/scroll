@@ -51,10 +51,7 @@ tutorial = map (replace '#' ' ')
 	, "     out of other letters you've consumed." -- new + k + v -> q = v
 	, "   ##############################"
 	, "Oh,#that's a powerful one indeed!"
-	, "  ###"
-	, "Then#too, the letters you swallow will remind you the"
-	, "way.#In your gut, they *want* to form spells."
-	, "   ##"
+	, "   #"
 	, "You#feel them shift and recombine, and do all"
 	, "but#speak the words of power themselves."
 	, "   ###################                       |"
