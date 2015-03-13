@@ -57,7 +57,7 @@ checkedMove dir = do
 					then return CannotMove
 					else if playerBerzerk p && not (isSpace c)
 						then berzerkpush p c oldpos newpos maxx maxy
-						else if playerEnergized p && not (isAlphaNum c)
+						else if playerEnergized p && isAlphaNum c
 								then push p c oldpos newpos maxx maxy
 								else consume p c oldpos newpos
 	
