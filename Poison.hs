@@ -59,6 +59,7 @@ supportStaggaring d = go . playerStaggering =<< gets player
   where
 	go False = return d
 	go True = do
+		showMessage "Stunned, you stagger.."
 		d' <- randFrom [minBound..maxBound]
 		roll <- randFrom [1..10 :: Int]
 		if roll < 8 && d' /= DDive
