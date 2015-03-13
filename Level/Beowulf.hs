@@ -8,10 +8,11 @@ import Rand
 import Level.Random
 
 level :: Rand -> Int -> Level
-level r minheight = map trim $ formatLevel id minheight $
-	addFeatures (zip stream features)
+level r minheight = beowulfIntro ++ map trim randomness
   where
-	stream = concatMap words $
+	randomness = formatLevel id minheight $
+		addFeatures (zip stream features)
+	stream = drop 1 $ concatMap words $
 		withStdGen r (cycle reverseBeowulf)
 			(infiniteStream reverseBeowulf)
 	features = filter wanted $ featureStream r
@@ -36,12 +37,19 @@ addpunct l = case reverse l of
 	(c:_) | isPunctuation c -> l ++ "\n"
 	_ -> l ++ " -- \n"
 
+beowulfIntro :: [String]
+beowulfIntro =
+	[ "|||                                                  ||||||||||||"
+	, "|| Lo! the Spear-Danes' glory                               ||"
+	, "|                     through splendid achievements          ||"
+	, "| The folk-kings' former fame we have heard of,               || "
+	, "| How princes displayed then their prowess-in-battle.         ||"
+	, "|||                                                          |||"
+	, "| Oft Scyld the Scefing from scathers in numbers            ||||"
+	]
+
 reverseBeowulf :: [String]
 reverseBeowulf = map (unwords . reverse . words) $ map (addpunct . trim) $ lines $ map (\c -> if c == '↓' then '\n' else c) $ "↓\
-\ Lo! the Spear-Danes' glory through splendid achievements ↓\
-\ The folk-kings' former fame we have heard of, ↓\
-\ How princes displayed then their prowess-in-battle. ↓\
-\ Oft Scyld the Scefing from scathers in numbers ↓\
 \ From many a people their mead-benches tore. ↓\
 \ Since first he found him friendless and wretched, ↓\
 \ The earl had had terror: comfort he got for it, ↓\
