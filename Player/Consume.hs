@@ -29,22 +29,14 @@ playerConsume cont = handle
 	handle '.' = do
 		immediateConsume
 		roll <- randFrom [1..10 :: Int]
-		if roll > 7
+		if roll > 6
 			then do
 				p' <- teachRandomSpell =<< gets player
 				modifyPlayer $ \_ -> p'
 			else showMessage "You try to remember a spell, but fail. (i:Inventory)"
 		cont
-	handle ',' = do
-		immediateConsume
-		duration <- randFrom [3..10 :: Int]
-		showMessage "Yum! You feel energetic!"
-		modifyPlayer $ \p -> p { playerEnergized = True }
-		delayAction duration cont $ do
-			p <- gets player
-			when (playerEnergized p && not (playerBerzerk p)) $ do
-				showMessage "The burst of energy fades away.."
-				modifyPlayer $ \pl -> pl { playerEnergized = False }
+	handle ',' = powerup cont
+	handle '\'' = powerup cont
 	handle c | isPunctuation c || isSymbol c = cont
 	handle c | isEdible c = case M.lookup (CI.mk c) poisons of
 		Just poison -> do
@@ -69,3 +61,15 @@ swallowIngredient c cont = do
 		showMessage $ "Swallowing " ++ unicodeCharDesc c
 	modifyPlayer $ \_ -> p { playerSwallowing = Just c }
 	cont
+
+powerup :: M NextStep -> M NextStep
+powerup cont = do
+	immediateConsume
+	duration <- randFrom [3..10 :: Int]
+	showMessage "Yum! You feel energetic!"
+	modifyPlayer $ \p -> p { playerEnergized = True }
+	delayAction duration cont $ do
+		p <- gets player
+		when (playerEnergized p && not (playerBerzerk p)) $ do
+			showMessage "The burst of energy fades away.."
+			modifyPlayer $ \pl -> pl { playerEnergized = False }
