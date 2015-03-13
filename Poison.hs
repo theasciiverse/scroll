@@ -52,7 +52,7 @@ stunner c cont = do
 	delayAction duration cont $ do
 		modifyPlayer $ \p -> p { playerStaggering = False }
 		len <- length . playerBody <$> gets player
-		showMessage $ "You now feel more steady on your " ++ show (len * 2) ++ " feet."
+		showMessage $ "You now feel more steady on your " ++ show (len * 2) ++ " little feet."
 
 supportStaggaring :: Direction -> M Direction
 supportStaggaring d = go . playerStaggering =<< gets player
