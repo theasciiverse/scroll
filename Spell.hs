@@ -180,7 +180,7 @@ genocide = promptletter
 		p <- gets player
 		let playercharacters = '@' : map (bodyChar . segmentDirection) (playerBody p)
 		let selfgenocide = c `elem` playercharacters
-		showMessage $ "You genocided all " ++ if selfgenocide then [c] else unicodeCharDesc c ++ "'s!"
+		showMessage $ "You genocided all visible " ++ if selfgenocide then [c] else unicodeCharDesc c ++ "'s!"
 		-- remove from mouth
 		modifyPlayer $ removeSwallowing (removable . CI.mk)
 		-- remove swallowed

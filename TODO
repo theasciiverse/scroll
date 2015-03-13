@@ -2,8 +2,6 @@ Viewport is not updated when player gets near the edge, and the player
 sprite is drawn w/o checking bounds, so resizing or small screen width will
 lead to crashes.
 
-GEN needs to also affect the rolled up scroll..
-
 For spells with only 1 component, add a letter frequency table, and make
 the charmap be constructed by picking a letter with the desired frequency
 that is not otherwise used. This adds a different sort of randomness to the
