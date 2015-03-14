@@ -1,3 +1,10 @@
+scroll (1.20150314) UNRELEASED; urgency=medium
+
+  * Rename Setup.hs since cabal uses that name.
+    Thanks to Sergei Trofimovich of Gentoo.
+
+ -- Joey Hess <id@joeyh.name>  Sat, 14 Mar 2015 12:59:01 -0400
+
 scroll (1.20150313) unstable; urgency=low
 
   * First release, at the end of 7DRL 2015!
