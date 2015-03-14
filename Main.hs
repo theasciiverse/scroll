@@ -13,6 +13,7 @@ import Rand
 import Unicode
 import Level
 import qualified Level.File
+import Pager
 
 data Opts = Opts
 	{ fileOpt :: Maybe FilePath
@@ -51,9 +52,14 @@ setup opts = do
 	rand <- initRand (randOpt opts)
 	finalmsg <- inCurses $ \palette -> do
 		level <- case fileOpt opts of
-			Nothing -> levelFor rand 
-				<$> Level.select palette timeoutms
-			Just f -> liftIO $ Level.File.level rand f
+			Nothing -> do
+				pipedinput <- liftIO stdinPager
+				case pipedinput of
+					Nothing -> levelFor rand 
+						<$> Level.select palette timeoutms
+					Just s -> return $ 
+						Level.File.level rand s
+			Just f -> liftIO $ Level.File.level rand <$> readFile f
 		if emptyLevel (fst level)
 			then return (Just "Game Over")
 			else do

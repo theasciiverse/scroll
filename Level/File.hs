@@ -4,12 +4,8 @@ import Types
 import Level.Shuffle
 import qualified Level.Tutorial
 
-import Control.Applicative
-
-level :: Rand -> FilePath -> IO (Level, Level)
-level r f = do
-	ls <- lines <$> readFile f
-	return (rand $ ShuffleableSection ls, Level.Tutorial.level)
+level :: Rand -> String -> (Level, Level)
+level r s = (rand $ ShuffleableSection (lines s), Level.Tutorial.level)
   where
 	rand = case r of
 		Rand g -> shuffle g
