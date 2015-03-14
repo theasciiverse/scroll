@@ -2,3 +2,5 @@ For spells with only 1 component, add a letter frequency table, and make
 the charmap be constructed by picking a letter with the desired frequency
 that is not otherwise used. This adds a different sort of randomness to the
 game.
+
+See the bugs/ directory for bug reports.
