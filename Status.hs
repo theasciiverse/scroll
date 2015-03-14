@@ -17,7 +17,7 @@ stringAt :: Pos -> String -> M ()
 stringAt (x, y) s = do
 	w <- worldWidth
 	h <- worldHeight
-	unless (y >= h) $ do
+	unless (y >= h || y < 0 || x < 0) $ do
 		let maxsz = w - 3 - x
 		let s' = take maxsz s
 		forM_ [0..length s' - 1] $ \n -> do
