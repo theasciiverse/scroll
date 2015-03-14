@@ -49,7 +49,6 @@ Executable scroll
     Poison
     Poison.Enum
     Rand
-    Setup
     Spell
     Spell.Enum
     Status
@@ -59,3 +58,4 @@ Executable scroll
     Utility.Percentage
     View
     World
+    WorldSetup

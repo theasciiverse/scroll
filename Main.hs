@@ -5,7 +5,7 @@ import Options.Applicative
 import Data.Maybe
 
 import Types
-import Setup
+import WorldSetup
 import Control
 import View
 import Curses
