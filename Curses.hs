@@ -86,8 +86,8 @@ drawWindow ymax xmax (Window (x,y) l) =
 				moveCursor yp xI
 				drawString (l !! n)
 
-displayView :: View -> Palette -> Curses Event
-displayView view palette = loop (viewVisible view) 0 0
+displayView :: View -> Palette -> Maybe Integer -> Curses (Maybe Event)
+displayView view palette timeoutms = loop (viewVisible view) 0 0
   where
 	loop yv xdelta ydelta = do
 		w <- defaultWindow
@@ -121,10 +121,10 @@ displayView view palette = loop (viewVisible view) 0 0
 		render
 
 		let again = loop yv xdelta ydelta
-		mev <- getEvent w Nothing
+		mev <- getEvent w timeoutms
 		case mev of
 			Just (EventMouse _ _) -> again
 			Just (EventUnknown _) -> again
 			Just EventResized -> again
-			Just ev -> return ev
-			_ -> again
+			Just ev -> return (Just ev)
+			Nothing -> return Nothing

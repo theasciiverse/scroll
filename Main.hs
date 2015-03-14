@@ -1,7 +1,8 @@
 import Control.Monad.ST
 import Control.Monad.State.Strict
 import UI.NCurses (Curses, screenSize, Event(..))
-import System.Environment
+import Options.Applicative
+import Data.Maybe
 
 import Types
 import Setup
@@ -13,29 +14,58 @@ import Unicode
 import qualified Level.File
 import qualified Level.Coleridge
 
-usage :: IO a
-usage = error "usage: scroll [-rN] [filename]"
+data Opts = Opts
+	{ fileOpt :: Maybe FilePath
+	, randOpt :: Maybe String
+	, timeoutOpt :: Maybe String
+	}
+
+parseOpts :: Parser Opts
+parseOpts = Opts <$> optional pFileOpt <*> optional pRandOpt <*> optional pTimeoutOpt
+  where
+	pFileOpt = argument str $ 
+		metavar "FILE" <>
+		help "page a file"
+	pRandOpt = strOption $
+		short 'r' <>
+		long "rand" <>
+		metavar "RAND" <>
+		help "RNG seed (0 for unshuffled levels)"
+	pTimeoutOpt = strOption $
+		short 't' <>
+		long "timeout" <>
+		metavar "TIMEOUT" <>
+		help "quit if no keypress in this many seconds"
+
+game :: ParserInfo Opts
+game = info (helper <*> parseOpts)
+	( fullDesc
+	<> header "scroll - a roguelike pager" )
 
 main :: IO ()
-main = do
+main = execParser game >>= setup
+
+setup :: Opts -> IO ()
+setup opts = do
 	primeUnicodeTable
-	(rand, args) <- liftIO $ getRand =<< getArgs
-	level <- liftIO $ getLevel rand args
-	if emptyLevel level
-		then putStrLn "Game Over"
+	rand <- initRand (randOpt opts)
+	level <- case fileOpt opts of
+		Nothing -> return $ Level.Coleridge.level rand
+		Just f -> Level.File.level rand f
+	let timeoutms = (* 1000) . read <$> timeoutOpt opts
+	finalmsg <- if emptyLevel level
+		then return (Just "Game Over")
 		else inCurses $ \palette -> do
 			(ymax, _) <- screenSize
 			s <- liftIO $ stToIO $ makeWorld level ymax rand
-			run s mainLoop EventResized palette
+			run s mainLoop EventResized palette timeoutms
+	maybe (return ()) putStrLn finalmsg
 
-run :: S -> Step -> Event -> Palette -> Curses ()
-run s step input palette = do
+run :: S -> Step -> Event -> Palette -> Maybe Integer -> Curses (Maybe String)
+run s step input palette timeoutms = do
 	(NextStep view n, s') <- liftIO $ stToIO $ flip runStateT s $
 		step input
-	event <- displayView view palette
-	maybe (return ()) (\a' -> run s' a' event palette) n
-
-getLevel :: Rand -> [String] -> IO Level
-getLevel r [] = return $ Level.Coleridge.level r
-getLevel r (f:[]) = Level.File.level r f
-getLevel _ _ = usage
+	mevent <- displayView view palette timeoutms
+	case mevent of
+		Nothing -> return $ Just $ "Quitting due to " ++ show (fromMaybe 0 timeoutms `div` 1000) ++ " second idleness timeout"
+		Just event -> maybe (return Nothing) (\a' -> run s' a' event palette timeoutms) n

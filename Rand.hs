@@ -1,5 +1,5 @@
 module Rand (
-	getRand,
+	initRand,
 	withStdGen,
 	randM,
 	randGen,
@@ -14,12 +14,10 @@ import Control.Monad.State.Strict
 
 import Types
 
-getRand :: [String] -> IO (Rand, [String])
-getRand (('-':'r':s):ps) = return $ 
-	case read s of
-		0 -> (NoRand, ps)
-		n -> (Rand (mkStdGen n), ps)
-getRand ps = (,) <$> (DefRand <$> getStdGen) <*> pure ps
+initRand :: (Maybe String) -> IO Rand
+initRand Nothing = DefRand <$> getStdGen
+initRand (Just "0") = return NoRand
+initRand (Just n) = return $ Rand $ mkStdGen $ read n
 
 withStdGen :: Rand -> a -> (StdGen -> a) -> a
 withStdGen NoRand d _ = d
