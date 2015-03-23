@@ -1,3 +1,10 @@
+scroll (1.20150323) unstable; urgency=medium
+
+  * Fix a minor bug when moving over punctuation that was not swallowed.
+    (This didn't affect gameplay.)
+
+ -- Joey Hess <id@joeyh.name>  Mon, 23 Mar 2015 10:43:55 -0400
+
 scroll (1.20150314) unstable; urgency=medium
 
   * This is a post-7drl release that does not change any gameplay.
