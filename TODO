@@ -14,3 +14,6 @@ as should filecobD95 and fileOlHEMR on elephant.
 
 "I think I went into a dream while stunned, and came out permenantly
 stunned." -- tmp/filehgwH0C on clam
+
+Casting a spell should only use 1 of each spell component even when
+multiple are swallowed. This would allow stacking spells (eg, "new new x")
