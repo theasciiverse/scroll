@@ -10,7 +10,7 @@ level = tutorial ++ gpl ++
 	, "                   ~ ~ ~ ~ ~"
 	, " *                                                   *"
 	, " * And yes, that's the license of Scroll!            *"
-	, " * Copyright 2015 by Joey Hess, licensed under GPL3+ *"
+	, " * Copyright 2015 by Joey Hess, licensed under GPL2+ *"
 	, " *                                                   *"
 	, "                   ~ ~ ~ ~ ~"
 	, ""

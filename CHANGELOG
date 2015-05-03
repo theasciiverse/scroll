@@ -1,3 +1,9 @@
+scroll (1.20150324) UNRELEASED; urgency=medium
+
+  * Fix copyright statement; scroll is GPL2+
+
+ -- Joey Hess <id@joeyh.name>  Sun, 03 May 2015 11:26:06 -0400
+
 scroll (1.20150323) unstable; urgency=medium
 
   * Fix a minor bug when moving over punctuation that was not swallowed.
