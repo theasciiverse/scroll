@@ -6,3 +6,6 @@ all:
 hackage:
 	@cabal sdist
 	@cabal upload dist/*.tar.gz
+
+clean:
+	cabal clean
