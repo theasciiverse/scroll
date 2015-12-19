@@ -59,10 +59,12 @@ primeUnicodeTable = case unicodeCharName ' ' of
 
 unicodeCharDesc :: Char -> String
 unicodeCharDesc c
-	| l1 `elem` "AEIOU" = "an " ++ s
+	| l1 `elem` vowel = "an " ++ s
 	| otherwise = "a " ++ s
   where
   	s@(l1:_) = unicodeCharString c
+	vowel :: String
+	vowel = "AEIOU"
 
 unicodeCharString :: Char -> String
 unicodeCharString c = maybe [c] B.unpack (unicodeCharName c)

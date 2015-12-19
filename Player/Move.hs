@@ -1,3 +1,5 @@
+{-# LANGUAGE FlexibleContexts #-}
+
 module Player.Move where
 
 import Control.Monad.State.Strict
