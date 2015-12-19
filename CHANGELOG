@@ -1,9 +1,9 @@
-scroll (1.20150324) UNRELEASED; urgency=medium
+scroll (1.20151219) unstable; urgency=medium
 
   * Fix copyright statement; scroll is GPL2+
   * Fix to build under ghc 7.10.
 
- -- Joey Hess <id@joeyh.name>  Sun, 03 May 2015 11:26:06 -0400
+ -- Joey Hess <id@joeyh.name>  Sat, 19 Dec 2015 17:24:23 -0400
 
 scroll (1.20150323) unstable; urgency=medium
 
