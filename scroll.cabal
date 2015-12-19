@@ -9,6 +9,11 @@ Copyright: 2015 Joey Hess
 Build-Type: Simple
 Category: Game
 Synopsis: scroll(6), a roguelike game
+Description: 
+  You're a bookworm that's stuck on a scroll. You have to
+  dodge between words and use spells to make your way down the page as th
+  scroll is read. Go too slow and you'll get wound up in the scroll and
+  crushed.
 Homepage: https://joeyh.name/code/scroll/
 License-File: GPL.hs
 Extra-Source-Files:
