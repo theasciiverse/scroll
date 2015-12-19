@@ -10,6 +10,7 @@ import Control.Monad
 import Data.Monoid
 import Data.Char
 import Control.Applicative
+import Prelude
 
 import Types
 

@@ -5,6 +5,7 @@ import UI.NCurses (Event(..), Key(..))
 import qualified Data.Map as M
 import Data.Maybe
 import Control.Applicative
+import Prelude
 
 import Types
 import Status

@@ -3,9 +3,10 @@ module Poison where
 import Control.Monad.State.Strict
 import qualified Data.CaseInsensitive as CI
 import qualified Data.Map as M
-import Control.Applicative
 import Data.Char
 import Data.Maybe
+import Control.Applicative
+import Prelude
 
 import Types
 import Rand

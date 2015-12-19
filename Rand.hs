@@ -11,6 +11,7 @@ module Rand (
 import System.Random
 import Control.Applicative
 import Control.Monad.State.Strict
+import Prelude
 
 import Types
 

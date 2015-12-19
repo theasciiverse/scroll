@@ -4,6 +4,7 @@ import Control.Monad.State.Strict
 import qualified Data.Vector.Mutable as MV
 import Control.Applicative
 import Data.Maybe
+import Prelude
 
 import Types
 import Level.Border

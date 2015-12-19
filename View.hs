@@ -3,6 +3,7 @@ module View where
 import qualified Data.Vector as V
 import Control.Applicative
 import Control.Monad.ST
+import Prelude
 
 import Types
 

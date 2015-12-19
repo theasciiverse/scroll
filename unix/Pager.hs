@@ -4,6 +4,7 @@ import System.IO
 import System.Posix.IO
 import System.Posix.Terminal
 import Control.Applicative
+import Prelude
 
 -- If stdin is not connected to a tty, we're being used as a pager with
 -- output piped in. The content of stdin is sucked in and returned for

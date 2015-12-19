@@ -3,8 +3,9 @@ module Peruser where
 import Control.Monad.State.Strict
 import qualified Data.Vector.Mutable as MV
 import qualified Data.Vector as V
-import Control.Applicative
 import Control.Monad.IfElse
+import Control.Applicative
+import Prelude
 
 import Types
 import Status

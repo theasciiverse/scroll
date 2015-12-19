@@ -6,6 +6,7 @@ import Control.Monad.ST
 import Control.Monad.State.Strict
 import qualified Data.Vector.Mutable as MV
 import Control.Applicative
+import Prelude
 
 import Types
 

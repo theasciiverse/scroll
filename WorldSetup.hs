@@ -5,8 +5,9 @@ import Control.Monad.State.Strict
 import qualified Data.Vector as V
 import qualified Data.Set as S
 import Data.Vector ((!))
-import Control.Applicative
 import Data.Default
+import Control.Applicative
+import Prelude
 
 import Types
 import Level

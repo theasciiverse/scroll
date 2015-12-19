@@ -5,6 +5,7 @@ import Control.Monad.State.Strict
 import qualified Data.Vector as V
 import Data.Vector ((!))
 import Control.Applicative
+import Prelude
 
 import Types
 import View

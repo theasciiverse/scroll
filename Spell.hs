@@ -7,9 +7,10 @@ import qualified Data.CaseInsensitive as CI
 import qualified Data.Vector.Mutable as MV
 import Data.Char
 import Data.Maybe
-import Control.Applicative
 import Control.Monad.IfElse
 import UI.NCurses (Event(..))
+import Control.Applicative
+import Prelude
 
 import Spell.Enum
 import CharMap

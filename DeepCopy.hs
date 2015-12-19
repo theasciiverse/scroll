@@ -5,6 +5,7 @@ module DeepCopy where
 import qualified Data.Vector as V
 import Control.Monad.State.Strict
 import Control.Applicative
+import Prelude
 
 import Types
 

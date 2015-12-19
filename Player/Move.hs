@@ -6,6 +6,7 @@ import Control.Monad.State.Strict
 import Data.Char
 import Data.Maybe
 import Control.Applicative
+import Prelude
 
 import Types
 import World
