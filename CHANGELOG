@@ -1,3 +1,10 @@
+scroll (1.20170122) unstable; urgency=medium
+
+  * Fix build with optparse-applicative-0.13.
+    Thanks, Sergei Trofimovich.
+
+ -- Joey Hess <id@joeyh.name>  Sun, 22 Jan 2017 15:01:50 -0400
+
 scroll (1.20151219) unstable; urgency=medium
 
   * Fix copyright statement; scroll is GPL2+
