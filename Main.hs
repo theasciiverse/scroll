@@ -1,13 +1,8 @@
-{-# LANGUAGE CPP #-}
 import Control.Monad.ST
 import Control.Monad.State.Strict
 import UI.NCurses (Curses, screenSize, Event(..))
 import Options.Applicative
-#if MIN_VERSION_optparse_applicative(0,13,0)
--- Options.Applicative stopped exporting it
--- in favour of Monoid instance.
 import Data.Monoid ((<>))
-#endif
 import Data.Maybe
 
 import Types
