@@ -1,0 +1,6 @@
+packages:
+- '.'
+resolver: lts-8.12
+extra-deps:
+- ncurses-0.2.16
+explicit-setup-deps:

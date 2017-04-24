@@ -1,3 +1,9 @@
+scroll (1.20170123) UNRELEASED; urgency=medium
+
+  * Added stack.yaml.
+
+ -- Joey Hess <id@joeyh.name>  Mon, 24 Apr 2017 11:11:55 -0400
+
 scroll (1.20170122) unstable; urgency=medium
 
   * Fix build with optparse-applicative-0.13.
