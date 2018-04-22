@@ -1,8 +1,9 @@
-scroll (1.20170123) UNRELEASED; urgency=medium
+scroll (1.20180421) unstable; urgency=medium
 
   * Added stack.yaml.
+  * Fix build with ghc 8.2.
 
- -- Joey Hess <id@joeyh.name>  Mon, 24 Apr 2017 11:11:55 -0400
+ -- Joey Hess <id@joeyh.name>  Sat, 21 Apr 2018 22:34:02 -0400
 
 scroll (1.20170122) unstable; urgency=medium
 

@@ -1,5 +1,5 @@
 Name: scroll
-Version: 1.20170122
+Version: 1.20180421
 Cabal-Version: >= 1.6
 License: GPL-2
 Maintainer: Joey Hess <id@joeyh.name>
@@ -60,7 +60,6 @@ Executable scroll
     Level.Random
     Level.Shuffle
     Level.Tutorial
-    Monster
     Peruser
     Pager
     Player
