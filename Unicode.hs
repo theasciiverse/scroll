@@ -49,6 +49,7 @@ module Unicode where
 import qualified Data.ByteString.Char8 as B
 import qualified Data.Map as M
 import Data.Char
+import Data.Maybe
 
 -- If table is used without being primed, there is a noticible
 -- delay the first time a character is looked up.
@@ -58,11 +59,14 @@ primeUnicodeTable = case unicodeCharName ' ' of
 	Just _ -> return ()
 
 unicodeCharDesc :: Char -> String
-unicodeCharDesc c
-	| l1 `elem` vowel = "an " ++ s
-	| otherwise = "a " ++ s
+unicodeCharDesc c =
+	case listToMaybe s of
+		Just l1
+			| l1 `elem` vowel -> "an " ++ s
+			| otherwise -> "a " ++ s
+		Nothing -> "a " ++ s
   where
-  	s@(l1:_) = unicodeCharString c
+  	s = unicodeCharString c
 	vowel :: String
 	vowel = "AEIOU"
 
