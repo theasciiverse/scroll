@@ -1,6 +1,6 @@
 all:
 	cabal build
-	ln -sf dist/build/scroll/scroll
+	cabal install --installdir=. --overwrite-policy=always
 
 hackage:
 	@cabal sdist
