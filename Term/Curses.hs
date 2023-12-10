@@ -1,4 +1,9 @@
-module Term.Curses where
+module Term.Curses (
+	Palette,
+	inCurses,
+	displayView,
+	arrowDirection,
+) where
 
 import UI.NCurses hiding (Window)
 import Control.Monad.State.Strict
