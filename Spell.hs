@@ -8,7 +8,6 @@ import qualified Data.Vector.Mutable as MV
 import Data.Char
 import Data.Maybe
 import Control.Monad.IfElse
-import UI.NCurses (Event(..))
 import Control.Applicative
 import Prelude
 
@@ -24,6 +23,7 @@ import Level.Border
 import Rand
 import DeepCopy
 import Invert
+import Term
 
 type SpellAction = M NextStep -> M NextStep
 
@@ -95,8 +95,8 @@ new = promptingredient
 		if null swallowed 
 			then noingredients cont
 			else prompt ("Pick the new spell's ingredient: [" ++ swallowed ++ "]") $ \i ->
-				case i of
-					(EventCharacter c) | (CI.mk c `elem` map CI.mk swallowed) -> do
+				case inputCharacter i of
+					Just c | (CI.mk c `elem` map CI.mk swallowed) -> do
 						removeIngredients' (S.singleton (CI.mk c))
 						possibilities <- checkSpells (const True) <$> gets player
 						case possibilities of
@@ -114,8 +114,8 @@ new = promptingredient
 	promptknownspell cont ingredient = do
 		let retry = promptknownspell cont ingredient
 		prompt ("What spell should " ++ invokeString [ingredient] ++ " invoke?") $ \i ->
-			case i of
-				(EventCharacter c) -> do
+			case inputCharacter i of
+				Just c -> do
 					p <- gets player
 					case toggleInvoke c p of
 						(InvokedChar, p') -> do
@@ -129,7 +129,7 @@ new = promptingredient
 							change p'
 							retry
 						(NoInvoke, _) -> retry
-				_ -> retry
+				Nothing -> retry
 	change p' = modifyPlayer (const p')
 
 	addnewspell ingredient basespell = do
@@ -190,13 +190,13 @@ whiteOut cont = do
 genocide :: SpellAction
 genocide = promptletter
   where
-	promptletter cont = prompt "Genocide which letter?" $ \i -> case i of
-		(EventCharacter c)
+	promptletter cont = prompt "Genocide which letter?" $ \i -> case inputCharacter i of
+		Just c
 			| isBoundry c || isSpace c -> do
 				showMessage "The spell fizzles and dies. Nice try."
 				cont
 			| otherwise -> removeall c cont
-		_ -> promptletter cont
+		Nothing -> promptletter cont
 
 	removeall c cont = do
 		let toremove = CI.mk c
@@ -317,8 +317,8 @@ reversePlayer cont = do
 		cont
 
 wish :: SpellAction
-wish cont = prompt ("What letter do you wish for?") $ \ev -> case ev of
-	(EventCharacter want) -> do
+wish cont = prompt ("What letter do you wish for?") $ \ev -> case inputCharacter ev of
+	Just want -> do
 		result <- if isSpace want
 			then do
 				roll <-randM $ randomR (1,10 :: Int)
@@ -338,7 +338,7 @@ wish cont = prompt ("What letter do you wish for?") $ \ev -> case ev of
 						then Just result
 						else Nothing
 		cont
-	_ -> wish cont
+	Nothing -> wish cont
 
 data ToggleInvokeResult
 	= InvokedChar

@@ -19,7 +19,8 @@ import qualified Level.Coleridge
 import qualified Level.Beowulf
 import qualified Level.Joyce
 import View
-import Curses
+import Term
+import Term.Curses
 import Player
 import CharMap
 
@@ -96,10 +97,11 @@ select palette timeoutms = do
 					}
 				go w off' pl'
 
-	input (EventCharacter c) = case M.lookup c charMap of
-		Just (CharControl (Movement d)) -> Just d
-		_ -> Nothing
-	input e = arrowDirection e
+	input e = case inputCharacter e of
+		Just c -> case M.lookup c charMap of
+			Just (CharControl (Movement d)) -> Just d
+			_ -> Nothing
+		Nothing -> arrowDirection e
 
 levelSelectionWorld :: IO World
 levelSelectionWorld = 

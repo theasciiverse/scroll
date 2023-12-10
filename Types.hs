@@ -12,8 +12,9 @@ import Data.Set (Set)
 import qualified Data.Set as S
 import qualified Data.Map as M
 import Data.CaseInsensitive (CI)
-import UI.NCurses (Event)
 import System.Random (StdGen)
+
+import Term
 
 -- Most code that updates the world runs in this monad stack.
 type M = StateT S (ST RealWorld)
@@ -138,7 +139,7 @@ instance Ord Spell where
 
 -- Calculates a new state of the world based on the provided Input.
 -- Returns new View, and a continuation to handle the next step.
-type Step = Event -> M NextStep
+type Step = InputEvent -> M NextStep
 data NextStep = NextStep View (Maybe Step)
 
 type Level = [String]

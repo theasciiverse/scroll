@@ -1,7 +1,6 @@
 module Control where
 
 import Control.Monad.State.Strict
-import UI.NCurses (Event(..), Key(..))
 import qualified Data.Map as M
 import Data.Maybe
 import Control.Applicative
@@ -18,20 +17,22 @@ import CharMap
 import Poison
 import Help
 import View
-import Curses
+import Term
+import Term.Curses
 
 mainLoop :: Step
-mainLoop (EventCharacter '\t') = forceRedraw
-mainLoop (EventCharacter c) = case M.lookup c charMap of
-	Just (CharControl (Movement d)) -> move d
-	Just (CharControl Inventory) -> inventory
-	Just (CharControl Help) -> showHelp
-	Just (CharControl Quit) -> checkQuit
-	Just (CharControl Wait) -> wait
-	Just (IngredientFor _ _) -> invokeSwallowed c
-	Just (Poison _) -> ignore
-	Nothing -> invokeSwallowed c
-mainLoop e = maybe ignore move (arrowDirection e)
+mainLoop i = case inputCharacter i of
+	Just '\t' -> forceRedraw
+	Just c -> case M.lookup c charMap of
+		Just (CharControl (Movement d)) -> move d
+		Just (CharControl Inventory) -> inventory
+		Just (CharControl Help) -> showHelp
+		Just (CharControl Quit) -> checkQuit
+		Just (CharControl Wait) -> wait
+		Just (IngredientFor _ _) -> invokeSwallowed c
+		Just (Poison _) -> ignore
+		Nothing -> invokeSwallowed c
+	Nothing -> maybe ignore move (arrowDirection i)
 
 -- Does not step time
 ignore :: M NextStep
@@ -99,8 +100,8 @@ inventory = do
 	next $ \_ -> clearWindows >> ignore
 
 checkQuit :: M NextStep
-checkQuit = prompt "Are you sure you want to quit? [yn]" $ \i -> case i of
-	EventCharacter 'y' -> do
+checkQuit = prompt "Are you sure you want to quit? [yn]" $ \i -> case inputCharacter i of
+	Just 'y' -> do
 		showMessage "Bye!"
 		endThread
 	_ -> do
@@ -120,14 +121,15 @@ escapedScroll = do
   where
 	victorydance 0 _ = endThread
 	victorydance n e = do
-		let dir = case e of
-			(EventCharacter c) -> case M.lookup c charMap of
+		let dir = case inputCharacter e of
+			(Just c) -> case M.lookup c charMap of
 				Just (CharControl (Movement d))
 					| d /= DUp && d /= DDive -> d
 				_ -> DDown
-			(EventSpecialKey KeyLeftArrow) -> DLeft
-			(EventSpecialKey KeyRightArrow) -> DRight
-			_ -> DDown
+			Nothing -> case arrowDirection e of
+				Just DLeft -> DLeft
+				Just DRight -> DRight
+				_ -> DDown
 		moveaway DDown
 		when (dir /= DDown) $
 			moveaway dir

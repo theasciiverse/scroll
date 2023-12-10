@@ -45,7 +45,6 @@ Executable scroll
   Other-Modules:
     CharMap
     Control
-    Curses
     DeepCopy
     GPL
     Help
@@ -71,6 +70,8 @@ Executable scroll
     Spell
     Spell.Enum
     Status
+    Term
+    Term.Curses
     Time
     Types
     Unicode

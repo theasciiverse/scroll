@@ -2,14 +2,14 @@ import Control.Monad.ST
 import Control.Monad.State.Strict
 import UI.NCurses (Curses, screenSize, Event(..))
 import Options.Applicative
-import Data.Monoid ((<>))
 import Data.Maybe
 
 import Types
 import WorldSetup
 import Control
 import View
-import Curses
+import Term
+import Term.Curses
 import Rand
 import Unicode
 import Level
@@ -66,13 +66,13 @@ setup opts = do
 			else do
 				(ymax, _) <- screenSize
 				s <- liftIO $ stToIO $ makeWorld level ymax rand
-				run s mainLoop EventResized palette timeoutms
+				run s mainLoop (InputEvent EventResized) palette timeoutms
 					initialViewOffset
 	maybe (return ()) putStrLn finalmsg
   where
 	timeoutms = (* 1000) . read <$> timeoutOpt opts
 
-run :: S -> Step -> Event -> Palette -> Maybe Integer -> ViewOffset -> Curses (Maybe String)
+run :: S -> Step -> InputEvent -> Palette -> Maybe Integer -> ViewOffset -> Curses (Maybe String)
 run s step input palette timeoutms offset = do
 	(NextStep view n, s') <- liftIO $ stToIO $ flip runStateT s $
 		step input

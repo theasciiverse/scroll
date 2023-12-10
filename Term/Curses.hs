@@ -1,4 +1,4 @@
-module Curses where
+module Term.Curses where
 
 import UI.NCurses hiding (Window)
 import Control.Monad.State.Strict
@@ -8,6 +8,7 @@ import Control.Applicative
 import Prelude
 
 import Types
+import Term
 import View
 
 inCurses :: (Palette -> Curses a) -> IO a
@@ -92,7 +93,7 @@ drawWindow ymax xmax (Window (x,y) l) =
   where
 	trim = take (xmax - x - 1)
 
-displayView :: View -> Palette -> Maybe Integer -> ViewOffset -> Curses (Maybe Event, ViewOffset)
+displayView :: View -> Palette -> Maybe Integer -> ViewOffset -> Curses (Maybe InputEvent, ViewOffset)
 displayView view palette timeoutms oldoffset = loop 
   where
 	yv = viewVisible view
@@ -135,13 +136,13 @@ displayView view palette timeoutms oldoffset = loop
 			Just (EventMouse _ _) -> loop
 			Just (EventUnknown _) -> loop
 			Just EventResized -> loop
-			Just ev -> return (Just ev, newoffset)
+			Just ev -> return (Just (InputEvent ev), newoffset)
 			Nothing -> return (Nothing, newoffset)
 
-arrowDirection :: Event -> Maybe Direction
-arrowDirection (EventSpecialKey KeyLeftArrow) = Just DLeft
-arrowDirection (EventSpecialKey KeyDownArrow) = Just DDown
-arrowDirection (EventSpecialKey KeyUpArrow) = Just DUp
-arrowDirection (EventSpecialKey KeyRightArrow) = Just DRight
-arrowDirection (EventSpecialKey KeyEnter) = Just DDive
+arrowDirection :: InputEvent -> Maybe Direction
+arrowDirection (InputEvent (EventSpecialKey KeyLeftArrow)) = Just DLeft
+arrowDirection (InputEvent (EventSpecialKey KeyDownArrow)) = Just DDown
+arrowDirection (InputEvent (EventSpecialKey KeyUpArrow)) = Just DUp
+arrowDirection (InputEvent (EventSpecialKey KeyRightArrow)) = Just DRight
+arrowDirection (InputEvent (EventSpecialKey KeyEnter)) = Just DDive
 arrowDirection _ = Nothing
