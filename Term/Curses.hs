@@ -6,7 +6,8 @@ module Term.Curses (
 ) where
 
 import UI.NCurses hiding (Window)
-import Control.Monad.State.Strict
+import Control.Monad (void, unless, when)
+import Data.Foldable (forM_)
 import qualified Data.Vector as V
 import Data.Vector ((!))
 import Control.Applicative

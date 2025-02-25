@@ -3,6 +3,7 @@
 module Player.Move where
 
 import Control.Monad.State.Strict
+import Control.Monad (when)
 import Data.Char
 import Data.Maybe
 import Control.Applicative

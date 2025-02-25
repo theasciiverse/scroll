@@ -1,6 +1,7 @@
 module Player.Consume where
 
 import Control.Monad.State.Strict
+import Control.Monad (unless, when)
 import Data.Char
 import qualified Data.CaseInsensitive as CI
 import qualified Data.Map as M

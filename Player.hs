@@ -1,6 +1,7 @@
 module Player where
 
 import Control.Monad.State.Strict
+import Control.Monad (forM)
 import qualified Data.Vector.Mutable as MV
 import Control.Applicative
 import Data.Maybe

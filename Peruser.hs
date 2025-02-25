@@ -1,6 +1,8 @@
 module Peruser where
 
 import Control.Monad.State.Strict
+import Control.Monad (when)
+import Data.Foldable (forM_)
 import qualified Data.Vector.Mutable as MV
 import qualified Data.Vector as V
 import Control.Monad.IfElse

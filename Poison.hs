@@ -1,6 +1,7 @@
 module Poison where
 
 import Control.Monad.State.Strict
+import Control.Monad (when)
 import qualified Data.CaseInsensitive as CI
 import qualified Data.Map as M
 import Data.Char

@@ -20,7 +20,7 @@ stdinPager = go =<< queryTerminal stdInput
 				term <- getTerminalName stdOutput
 				oldstdin <- dup stdInput
 				closeFd stdInput
-				newstdin <- openFd term ReadOnly Nothing defaultFileFlags 
+				newstdin <- openFd term ReadOnly defaultFileFlags 
 				_ <- dupTo newstdin stdInput
 				Just <$> (hGetContents =<< fdToHandle oldstdin)
 			else error "stdout is not a terminal"

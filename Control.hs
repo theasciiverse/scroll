@@ -1,5 +1,6 @@
 module Control where
 
+import Control.Monad (when)
 import Control.Monad.State.Strict
 import qualified Data.Map as M
 import Data.Maybe

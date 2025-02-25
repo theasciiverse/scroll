@@ -1,6 +1,9 @@
 module Spell where
 
 import Control.Monad.State.Strict
+import Control.Monad (when)
+import Control.Monad.Compat ((<=<))
+import Data.Foldable (forM_)
 import qualified Data.Set as S
 import qualified Data.Map as M
 import qualified Data.CaseInsensitive as CI
