@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 module Pager where
 
 import System.IO
@@ -20,7 +21,11 @@ stdinPager = go =<< queryTerminal stdInput
 				term <- getTerminalName stdOutput
 				oldstdin <- dup stdInput
 				closeFd stdInput
+#if MIN_VERSION_unix(2,8,0)
 				newstdin <- openFd term ReadOnly defaultFileFlags 
+#else
+				newstdin <- openFd term ReadOnly Nothing defaultFileFlags 
+#endif
 				_ <- dupTo newstdin stdInput
 				Just <$> (hGetContents =<< fdToHandle oldstdin)
 			else error "stdout is not a terminal"
