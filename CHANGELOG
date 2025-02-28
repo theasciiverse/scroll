@@ -2,7 +2,7 @@ scroll (1.20250228.1) unstable; urgency=medium
 
   * Adjust scroll.cabal so hackage will accept it.
 
- -- Joey Hess <id@joeyh.name>  Fri, 28 Feb 2025 15:26:57 -0400
+ -- Joey Hess <id@joeyh.name>  Fri, 28 Feb 2025 15:31:25 -0400
 
 scroll (1.20250228) unstable; urgency=medium
 
