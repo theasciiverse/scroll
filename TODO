@@ -1,3 +1,24 @@
+scroll fails to build from source on Debian because
+https://hackage.haskell.org/package/ncurses fails to 
+build. The workaround is to patch that library with
+this patch:
+
+--- ncurses-0.2.16.orig/lib/UI/NCurses/Enums.chs	2016-08-28 21:09:37.000000000 -0400
++++ ncurses-0.2.16/lib/UI/NCurses/Enums.chs	2025-02-28 15:18:09.215809399 -0400
+@@ -195,7 +195,6 @@
+ , hsncurses_KEY_UNDO = KEY_UNDO
+ , hsncurses_KEY_MOUSE = KEY_MOUSE
+ , hsncurses_KEY_RESIZE = KEY_RESIZE
+-, hsncurses_KEY_EVENT = KEY_EVENT
+ };
+ #endc
+
+I have informed its author about the problem and he did not want to fix it.
+So, it would probably be best to migrate away from ncurses. A start has
+been made in commit 4b5a597a5de090d1418b96aedd37bf044e3c05e9. Another
+reason to do this is to get scroll running compiled to WASM in a web
+browser.
+
 Add a bonus level with:
 Front side, a NanoGenMo generated novel. (It's possible that some of
 the current levels would qualify, if I'd only written them in November!) 
