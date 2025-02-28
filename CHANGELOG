@@ -1,3 +1,12 @@
+scroll (1.20250228) unstable; urgency=medium
+
+  * Updates for compatibility with modern base.
+    Thanks, Xavier Dectot
+  * Added note to TODO about haskell ncurses library installation issue on
+    Debian
+
+ -- Joey Hess <id@joeyh.name>  Fri, 28 Feb 2025 15:25:19 -0400
+
 scroll (1.20180421) unstable; urgency=medium
 
   * Added stack.yaml.
