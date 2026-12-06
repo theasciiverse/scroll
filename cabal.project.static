@@ -1,0 +1,7 @@
+-- The static Linux release build (asciiverse/build.sh): as cabal.project,
+-- with the scroll executable linked statically through
+-- asciiverse/cc-static.sh. GHC runs in the package's folder, the root.
+packages: . vendor/ncurses
+
+package scroll
+  ghc-options: -pgml asciiverse/cc-static.sh -optl-static -optl-pthread
