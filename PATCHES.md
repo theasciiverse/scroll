@@ -33,6 +33,11 @@ game with it:
   (`__c2hs_wrapped__keypad` and others). The header c2hs reads first now
   declares `bool` as `unsigned char` for c2hs only (same size, 0 or 1
   either way).
+- **Current macOS SDKs** (`cbits/mavericks-c2hs-workaround.h`): the
+  binding's OS X 10.9 workaround defined `__AVAILABILITY__` and
+  `_ANSI_SOURCE` so c2hs could read Mavericks' `<string.h>`; on current
+  SDKs that hides the availability macros and c2hs stops on
+  `__API_AVAILABLE(...)` in `<_time.h>`. The workaround is dropped.
 - **cabal.project**: the game and `vendor/ncurses`, so a plain
   `cabal build` uses the fixed binding.
 

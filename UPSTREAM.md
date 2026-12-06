@@ -13,7 +13,9 @@ compiles them, so the link fails with `__c2hs_wrapped__keypad` and
 friends. The binding is in `vendor/ncurses` here with two small commits:
 the `KEY_EVENT` line dropped, and a few lines in
 `cbits/mavericks-c2hs-workaround.h` that declare `bool` as
-`unsigned char` to c2hs only. `cabal.project` points at it, so `cabal
+`unsigned char` to c2hs only. A third drops the binding's old OS X 10.9
+workaround, which breaks c2hs on current macOS SDKs; with it gone the game
+builds on macOS against the system's own ncurses. `cabal.project` points at it, so `cabal
 build` works from a fresh checkout with GHC 9.8 and 9.10. Carrying the
 binding like this might be a lighter step than moving off ncurses.
 
