@@ -2,17 +2,12 @@
 #define HASKELL_NCURSES_MAVERICKS_C2HS_WORKAROUND_H
 
 /**
- * OS X 10.9 (Mavericks) has some fancy macros in its <string.h> that prevent
- * c2hs from parsing it. If we define those macros early to have no effect,
- * c2hs is able to proceed.
+ * OS X 10.9 (Mavericks) had some fancy macros in its <string.h> that
+ * stopped c2hs from parsing it, so they were once defined away here. On
+ * current macOS SDKs that hides the availability macros instead
+ * (__API_AVAILABLE(...) in <_time.h> is left as a syntax error), and
+ * c2hs's C parser reads the real ones, so nothing is defined.
 **/
-
-#ifdef __APPLE__
-#define _ANSI_SOURCE
-#define __AVAILABILITY__
-#define __OSX_AVAILABLE_STARTING(_mac, _iphone)
-#define __OSX_AVAILABLE_BUT_DEPRECATED(_macIntro, _macDep, _iphoneIntro, _iphoneDep)
-#endif
 
 /**
  * Current c2hs reads the curses functions that take or return a bool
