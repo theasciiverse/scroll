@@ -6,7 +6,7 @@
 # Each archive holds one scroll binary (asciiverse/build.sh) with the
 # licences and readme: static on Linux, so it needs no library on the
 # player's machine; on macOS linked only against the system's own ncurses.
-# No Windows: the Haskell ncurses binding the game is written against needs
+# No Windows: the Haskell ncurses binding that the game is written against needs
 # GNU ncurses, which has no native Windows console build.
 
 name: asciiverse-release
