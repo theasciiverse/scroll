@@ -1,0 +1,52 @@
+schema_version = 1
+id = "scroll"
+kind = "game"
+title = "Scroll"
+description = "You're a bookworm stuck on a scroll as it is read: slip between the words, swallow letters, cast spells with them and get off the bottom before the scroll rolls you up. Through Coleridge, Beowulf and Joyce."
+year = 2015
+license = "GPL-2.0-or-later"
+repo = "theasciiverse/scroll"
+provenance = "Joey Hess wrote Scroll in Haskell in seven days in March 2015, his first roguelike, for the 7DRL challenge, blogging each day of it; it doubles as a working Unix pager."
+changes = "PATCHES.md"
+topics = ["roguelike", "7drl", "words", "spells", "literature", "pager", "haskell"]
+genre = "roguelike"
+
+[developer]
+name = "Asciiverse"
+url = "https://asciiverse.sh"
+
+# packaged by Asciiverse from upstream 1.20250228.2; PATCHES.md in
+# theasciiverse/scroll
+[upstream]
+name = "Joey Hess"
+url = "https://joeyh.name/code/scroll/"
+git = "https://git.joeyh.name/git/scroll.git"
+
+# one binary (static on Linux); Scroll keeps no files at all
+[exec]
+game = "scroll"
+args = []
+
+# the Easy scroll (tutorial and GPL) is 86 columns wide with its border
+# and status line; narrower terminals scroll it sideways and cut the
+# status line. 24 rows show enough of the scroll ahead
+[min_terminal]
+cols = 86
+rows = 24
+
+# plain ASCII on the scroll (Unicode in the texts' few accented letters),
+# two colours for swallowed and cast letters, keys only
+[requires]
+utf8 = true
+color = "basic"
+mouse = false
+
+# 100x30: the level choice, a dive into the Easy scroll, the worm following
+# the tutorial's own paths down through the story as the scroll rolls up,
+# then swallowing its way into the spells; the still is at 25 s
+[media]
+cast = "asciiverse/scroll.cast"
+thumbnail_at = 25.0
+
+[release]
+source = "github"
