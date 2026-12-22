@@ -108,6 +108,13 @@ library
     else
       extra-libraries: panelw ncursesw pthread
 
+  -- Asciiverse: MSYS2's ncurses, linked statically on Windows; its
+  -- header uses bool without bringing in stdbool.h under GHC's C compiler
+  if os(windows)
+    cc-options: -DNCURSES_STATIC -include stdbool.h
+    cpp-options: -DNCURSES_STATIC -include stdbool.h
+    c-sources: cbits/hsncurses-win.c
+
   c-sources: cbits/hsncurses-shim.c
 
   exposed-modules:

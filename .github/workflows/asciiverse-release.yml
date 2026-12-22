@@ -6,8 +6,8 @@
 # Each archive holds one scroll binary (asciiverse/build.sh) with the
 # licences and readme: static on Linux, so it needs no library on the
 # player's machine; on macOS linked only against the system's own ncurses.
-# No Windows: the Haskell ncurses binding that the game is written against needs
-# GNU ncurses, which has no native Windows console build.
+# Windows x64 (<id>-x86_64-pc-windows-gnu.zip): MSYS2's ncurses, linked
+# statically into GHC's build. No Windows ARM64: GHC has no build for it.
 
 name: asciiverse-release
 
@@ -88,8 +88,57 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    runs-on: windows-2025
+    steps:
+      - name: Keep LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-ncurses
+
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ env.GHC }}
+          cabal-version: "3.12.1.0"
+
+      - name: Build
+        shell: bash
+        env:
+          NCURSES_PREFIX: ${{ steps.msys2.outputs.msys2-location }}\ucrt64
+        run: sh asciiverse/build.sh
+
+      - name: Only Windows' own DLLs
+        shell: bash
+        run: |
+          objdump -p stage/scroll.exe | sed -n 's/^[[:space:]]*DLL Name: /  /p'
+          if objdump -p stage/scroll.exe | sed -n 's/^[[:space:]]*DLL Name: //p' | grep -v -i -E '^(kernel32|user32|advapi32|gdi32|shell32|ws2_32|wsock32|msvcrt|ucrtbase|api-ms-win-.*|bcrypt|ole32|rpcrt4|ntdll|dbghelp|winmm|shlwapi|imm32|version|crypt32|iphlpapi|userenv)\.dll$'; then
+            echo "a DLL from outside Windows" >&2; exit 1
+          fi
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist
+          (cd stage && 7z a -tzip "../dist/$ID-x86_64-pc-windows-gnu.zip" . > /dev/null)
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x86_64-pc-windows-gnu
+          path: dist/*
+
   release:
-    needs: build
+    needs: [build, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4

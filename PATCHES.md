@@ -41,6 +41,15 @@ game with it:
 - **cabal.project**: the game and `vendor/ncurses`, so a plain
   `cabal build` uses the fixed binding.
 
+- **Windows** (the binding, `vendor/ncurses`, each part Windows-only):
+  `NCURSES_STATIC` and `stdbool.h` for MSYS2's header;
+  `hsncurses_wget_wch()` calls `wget_wch()` directly, as Windows has no
+  alarm signals to block; `cbits/hsncurses-win.c` supplies what MSYS2's
+  ncurses expects from a newer MinGW runtime than GHC 9.8.2's
+  (`__stack_chk_*`, `__chk_fail`, `stat64()`, `fstat64()`). The game,
+  `Term/Curses.hs`: `TERM` is unset before curses starts on Windows,
+  since ncurses uses its console driver only without one.
+
 ## Packaging
 
 - `asciiverse/build.sh`: the release build into `stage/`. Linux: one
@@ -48,13 +57,17 @@ game with it:
   through `cabal.project.static` and `asciiverse/cc-static.sh`), so
   players install nothing; terminfo comes from the player's system. macOS:
   linked only against the system's own ncurses and panel, checked with
-  `otool -L`. With the binary: `COPYING` (GPL-2.0), the binding's
+  `otool -L`. Windows x64: `scroll.exe`, against MSYS2's ncurses
+  (`NCURSES_PREFIX`), with only its static libraries handed to the
+  linker, and the `unix` flag off (the portable pager). With the binary: `COPYING` (GPL-2.0), the binding's
   `COPYING.ncurses-binding` (GPL-3.0), `README.md` and `CHANGELOG`.
 - `.github/workflows/asciiverse-release.yml`: Linux x86-64 and ARM64 on
   Ubuntu 22.04, macOS ARM64 and x86-64 on macos-15 and macos-15-intel,
   GHC 9.8.2; smoke-tests each binary and attaches archives and SHA256SUMS
-  to the release. No Windows: the binding needs GNU ncurses, which has no
-  native Windows console build.
+  to the release. Windows x64 (from v1.20250228.2-av.3): MSYS2's GNU
+  ncurses, whose own console driver draws in the Windows console, linked
+  statically into GHC's build; not smoke-tested there (the test drives a
+  Unix terminal). No Windows ARM64: GHC has no Windows ARM64 build.
 - `asciiverse/smoke.py`: the smoke test (80x24, empty HOME, scratch
   `XDG_STATE_HOME`; checks the tutorial is drawn, the game quits on `Q`
   `y`, and no file is written anywhere).

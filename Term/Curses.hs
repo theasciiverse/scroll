@@ -7,6 +7,8 @@ module Term.Curses (
 
 import UI.NCurses hiding (Window)
 import Control.Monad (void, unless, when)
+import System.Environment (unsetEnv)
+import System.Info (os)
 import Data.Foldable (forM_)
 import qualified Data.Vector as V
 import Data.Vector ((!))
@@ -18,7 +20,14 @@ import Term
 import View
 
 inCurses :: (Palette -> Curses a) -> IO a
-inCurses a = runCurses $ do
+inCurses a = do
+	-- Asciiverse: ncurses draws in the Windows console through its own
+	-- console driver only while TERM is unset
+	when (os == "mingw32") $ unsetEnv "TERM"
+	inCurses' a
+
+inCurses' :: (Palette -> Curses a) -> IO a
+inCurses' a = runCurses $ do
 	void $ setCursorMode CursorInvisible
 	setEcho False
 	palette <- assignColors

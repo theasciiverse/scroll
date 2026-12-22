@@ -30,6 +30,21 @@ case "$(uname -s)" in
     cabal build -j"$jobs" --builddir=dist-static exe:scroll
     bin=$(cabal list-bin --builddir=dist-static exe:scroll)
     ;;
+  MINGW*|MSYS*)
+    # Windows x64: MSYS2's ncurses (NCURSES_PREFIX, its ucrt64 folder),
+    # whose console driver draws in the Windows console; only its static
+    # libraries are handed to the linker
+    nc=$(cygpath -m "$NCURSES_PREFIX")
+    lib="$root/dist-static/nclib"
+    mkdir -p "$lib"
+    cp "$nc/lib/libncursesw.a" "$nc/lib/libpanelw.a" "$lib/"
+    lib=$(cygpath -m "$lib")
+    set -- --builddir=dist-static -f-unix \
+      --extra-include-dirs="$nc/include" --extra-lib-dirs="$lib"
+    cabal build -j"$jobs" "$@" exe:scroll
+    bin=$(cabal list-bin "$@" exe:scroll)
+    exe=.exe
+    ;;
   *)
     echo "build.sh: no build for $(uname -s)" >&2
     exit 1
@@ -37,13 +52,13 @@ case "$(uname -s)" in
 esac
 rm -rf stage
 mkdir -p stage
-cp "$bin" stage/scroll
-strip stage/scroll
+cp "$bin" "stage/scroll${exe:-}"
+strip "stage/scroll${exe:-}"
 cp asciiverse/COPYING stage/COPYING
 cp vendor/ncurses/license.txt stage/COPYING.ncurses-binding
 cp README.md stage/README.md
 cp CHANGELOG stage/CHANGELOG
-file stage/scroll
+file "stage/scroll${exe:-}" || true
 if [ "$(uname -s)" = Darwin ]; then
   otool -L stage/scroll
   if otool -L stage/scroll | tail -n +2 | grep -v -E '^\s*/(usr/lib|System)/'; then

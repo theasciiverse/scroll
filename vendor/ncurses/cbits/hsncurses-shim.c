@@ -25,6 +25,10 @@ int hsncurses_wget_wch(WINDOW *w, wint_t *out) {
 	
 	As a workaround, we block alarms for the duration of wget_wch().
 	*/
+#ifdef _WIN32
+	/* Asciiverse: Windows has no alarm signals to block */
+	return wget_wch(w, out);
+#else
 	int rc;
 	sigset_t signal_alarm, old_mask;
 	
@@ -36,6 +40,7 @@ int hsncurses_wget_wch(WINDOW *w, wint_t *out) {
 	rc = wget_wch(w, out);
 	pthread_sigmask(SIG_SETMASK, &old_mask, NULL);
 	return rc;
+#endif
 }
 
 void hsncurses_init_cchar_t(cchar_t *wch, attr_t attr, wchar_t *chars, size_t chars_len) {
