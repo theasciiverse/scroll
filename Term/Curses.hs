@@ -28,7 +28,11 @@ inCurses a = do
 
 inCurses' :: (Palette -> Curses a) -> IO a
 inCurses' a = runCurses $ do
-	void $ setCursorMode CursorInvisible
+	-- Asciiverse: under a Windows pseudo console (ConPTY) ncurses cannot
+	-- hide the cursor and reports an error; play on with it shown there
+	if os == "mingw32"
+		then void $ tryCurses $ setCursorMode CursorInvisible
+		else void $ setCursorMode CursorInvisible
 	setEcho False
 	palette <- assignColors
 	a palette

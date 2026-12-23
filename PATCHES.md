@@ -48,7 +48,9 @@ game with it:
   ncurses expects from a newer MinGW runtime than GHC 9.8.2's
   (`__stack_chk_*`, `__chk_fail`, `stat64()`, `fstat64()`). The game,
   `Term/Curses.hs`: `TERM` is unset before curses starts on Windows,
-  since ncurses uses its console driver only without one.
+  since ncurses uses its console driver only without one; and there
+  (since v1.20250228.2-av.4) a cursor that cannot be hidden is not fatal,
+  as under a pseudo console (ConPTY) `curs_set()` returns ERR.
 
 ## Packaging
 
@@ -81,3 +83,9 @@ game with it:
 - No session log: the game has no files, and a log would mean threading
   a handle through its game monad, which is game code, not packaging.
 - After "Bye!", the game closes on the next key, as upstream.
+
+- **macOS archives carried over.** The macOS archives in v1.20250228.2-av.4
+  are the ones from v1.20250228.2-av.3, unchanged: that release changed
+  only Windows code, and GitHub's Mac runners were oversubscribed. The
+  two Mac matrix entries are commented out and `macos-carry` downloads
+  them instead; uncomment them to build them again.
